@@ -121,24 +121,29 @@ ImguiCatTesterTools.draw = function (self)
 	end
 
 	Imgui.end_child_window()
-	Imgui.begin_child_window("Breeds", 0, 150, false)
+	Imgui.begin_child_window("Breeds", 0, 170, false)
 
 	self._breed_index, self._breed_results, self._breed_filter_text = ImguiX.combo_search(self._breed_index, self._breed_results, self._breed_filter_text, self._breed_names)
 
 	local breed_name = ImguiCatTesterTools.curated_breed_list[self._breed_index]
 
-	if Imgui.button("Spawn Breed", 100, 20) and breed_name then
+	if Imgui.button("Spawn Unit", 100, 20) and breed_name then
 		self:_spawn_breed(breed_name)
 	end
 
+	if Imgui.button("Despawn Units", 100, 20) then
+		Managers.state.conflict:destroy_all_units()
+	end
+
 	Imgui.end_child_window()
-	Imgui.begin_child_window("Settings", 0, 150, true)
+	Imgui.begin_child_window("Settings", 0, 220, true)
 
 	script_data.disable_ai_perception = Imgui.checkbox("Disable AI Perception", script_data.disable_ai_perception or false)
-	script_data.player_invincible = Imgui.checkbox("Player Invincible", script_data.player_invincible or false)
+	script_data.short_ability_cooldowns = Imgui.checkbox("Short Ability Cooldowns", script_data.short_ability_cooldowns or false)
 	script_data.infinite_ammo = Imgui.checkbox("Infinite Ammo", script_data.infinite_ammo or false)
 	script_data.disable_overcharge = Imgui.checkbox("Disable Overcharge", script_data.disable_overcharge or false)
-	script_data.short_ability_cooldowns = Imgui.checkbox("Short Ability Cooldowns", script_data.short_ability_cooldowns or false)
+	script_data.player_unkillable = Imgui.checkbox("Player Unkillable", script_data.player_unkillable or false)
+	script_data.ai_bots_disabled = Imgui.checkbox("Bots Disabled", script_data.ai_bots_disabled or false)
 
 	if Imgui.radio_button("Normal crit", not script_data.no_critical_strikes and not script_data.always_critical_strikes) then
 		script_data.no_critical_strikes = false
@@ -152,7 +157,36 @@ ImguiCatTesterTools.draw = function (self)
 	end
 
 	Imgui.end_child_window()
-	Imgui.end_window()
+	Imgui.begin_child_window("Timescale", 0, 110, true)
+
+	if Imgui.button("Reset Timescale", 120, 20) then
+		Application.set_time_step_policy("external_multiplier", 1)
+	end
+
+	if Imgui.button(".5x", 50, 20) then
+		Application.set_time_step_policy("external_multiplier", 0.5)
+	end
+
+	if Imgui.button("2x", 50, 20) then
+		Application.set_time_step_policy("external_multiplier", 2)
+	end
+
+	if Imgui.button("4x", 50, 20) then
+		Application.set_time_step_policy("external_multiplier", 4)
+	end
+
+	Imgui.end_child_window()
+	Imgui.begin_child_window("Lvl", 0, 60, true)
+
+	if Imgui.button("Complete Level", 110, 20) then
+		Managers.state.game_mode:complete_level()
+	end
+
+	if Imgui.button("Retry Level", 110, 20) then
+		Managers.state.game_mode:retry_level()
+	end
+
+	Imgui.end_child_window()
 
 	return do_close
 end

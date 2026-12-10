@@ -1544,7 +1544,7 @@ TalentTrees.wood_elf = {
 		{
 			"kerillian_shade_increased_critical_strike_damage",
 			"kerillian_shade_increased_parry_window",
-			"kerillian_shade_stacking_crit_chance_on_headshot",
+			"kerillian_shade_stacking_headshot_damage_on_headshot",
 		},
 		{
 			"kerillian_shade_smiter_unbalance",

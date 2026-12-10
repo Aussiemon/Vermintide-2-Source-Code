@@ -725,7 +725,7 @@ local function create_illusion_button()
 					content_check_function = function (content, runtime_style, new_value)
 						local rarity = content.rarity
 
-						return rarity == "unique"
+						return rarity == "unique" and not content.locked
 					end,
 					content_change_function = function (content, runtime_style, new_value)
 						local skin = WeaponSkins.skins[content.skin_key]

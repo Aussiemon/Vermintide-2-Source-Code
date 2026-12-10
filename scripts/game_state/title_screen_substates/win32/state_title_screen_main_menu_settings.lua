@@ -92,7 +92,17 @@ local function create_menu_layout(self)
 		{
 			text = "update_offline_data",
 			conditional_func = function ()
-				return GameSettingsDevelopment.use_offline_backend and PlayfabBackendSaveDataUtils.online_data_is_dirty()
+				return GameSettingsDevelopment.use_offline_backend
+			end,
+			disabled_func = function ()
+				return not PlayfabBackendSaveDataUtils.online_data_is_dirty()
+			end,
+			extra_info_func = function ()
+				local offline_save_data = rawget(_G, "OfflineBackendSaveData")
+				local timestamp = offline_save_data and offline_save_data._update_offline_data_timestamp
+				local info = timestamp and os.date("%c", timestamp) or Localize("menu_settings_never")
+
+				return info
 			end,
 			callback = callback(self, "_request_update_offline_data"),
 		},

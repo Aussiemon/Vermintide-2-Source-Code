@@ -1614,7 +1614,7 @@ local damage_templates = {
 				attack = 0.24,
 				impact = 0.25,
 			},
-			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 		targets = {
 			{
@@ -1628,7 +1628,7 @@ local damage_templates = {
 					attack = 0.16,
 					impact = 0.25,
 				},
-				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 			},
 			{
 				attack_template = "fireball",
@@ -1641,7 +1641,7 @@ local damage_templates = {
 					attack = 0.08,
 					impact = 0.25,
 				},
-				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 			},
 			{
 				attack_template = "fireball",
@@ -1654,7 +1654,7 @@ local damage_templates = {
 					attack = 0.06,
 					impact = 0.22,
 				},
-				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 			},
 			{
 				attack_template = "fireball",
@@ -1667,7 +1667,7 @@ local damage_templates = {
 					attack = 0.08,
 					impact = 0.18,
 				},
-				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 			},
 		},
 	},

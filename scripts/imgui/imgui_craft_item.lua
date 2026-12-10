@@ -39,6 +39,14 @@ ImguiCraftItem.init = function (self)
 	self:_parse_master_list()
 end
 
+ImguiCraftItem.curated_item_types = ImguiCraftItem.curated_item_types or {
+	"melee",
+	"ranged",
+	"necklace",
+	"ring",
+	"trinket",
+}
+
 ImguiCraftItem.update = function (self)
 	if SHOULD_RELOAD then
 		self:init()

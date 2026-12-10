@@ -8601,30 +8601,35 @@ handlers.verifyDlcCareers = function (args, context)
 	local fixed_career = false
 	local character_starting_data = title_data_response.Data.character_starting_data
 
-	for profile_name, profile_data in pairs(characters_data) do
-		local new_profile_starting_data = character_starting_data[profile_name]
-		local careers_starting_data = new_profile_starting_data.careers
-		local careers = profile_data.careers
+	for profile_name, starting_profile_data in pairs(character_starting_data) do
+		local profile_data = characters_data[profile_name]
 
-		for career_name, career_data in pairs(careers) do
-			local career_starting_data = careers_starting_data[career_name]
+		if profile_data then
+			local careers_starting_data = starting_profile_data.careers
+			local careers = profile_data.careers
 
-			if career_starting_data then
-				for i = 1, #career_starting_data do
-					local loadut_starting_data = career_starting_data[i]
-					local career_loadout_data = career_data[i]
+			for career_name, career_data in pairs(careers) do
+				local career_starting_data = careers_starting_data[career_name]
 
-					for key, value in pairs(loadut_starting_data) do
-						if not career_loadout_data[key] then
-							career_loadout_data[key] = value
+				if career_starting_data then
+					for i = 1, #career_starting_data do
+						local loadut_starting_data = career_starting_data[i]
+						local career_loadout_data = career_data[i]
 
-							print(string.format("[BROKEN CHARACTER DATA] Adding %q to %q in loadout %q", key, career_name, loadout_index))
+						for key, value in pairs(loadut_starting_data) do
+							if not career_loadout_data[key] then
+								career_loadout_data[key] = value
 
-							fixed_career = true
+								print(string.format("[BROKEN CHARACTER DATA] Adding %q to %q in loadout %q", key, career_name, loadout_index))
+
+								fixed_career = true
+							end
 						end
 					end
 				end
 			end
+		else
+			printf("[verifyDlcCareers] WARNING: Missing saved profile %q", profile_name)
 		end
 	end
 

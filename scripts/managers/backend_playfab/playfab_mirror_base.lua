@@ -2165,7 +2165,6 @@ end
 PlayFabMirrorBase.set_read_only_data = function (self, key, value, set_mirror)
 	if not set_mirror and rawget(_G, "debug_characters_data_unsafe_write") and (key == "characters_data" or key == "vs_characters_data") then
 		print("[PlayfabMirrorBase] Overwriting character data while it is unsafe to do so")
-		Crashify.print_exception("[PlayfabMirrorBase]", "Unsafe write to readonly data")
 	end
 
 	local value_type = type(value)

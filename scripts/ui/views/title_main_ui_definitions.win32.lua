@@ -1202,6 +1202,8 @@ end
 local function create_menu_button(scenegraph_id, text, callback, menu_option_data)
 	local localized_text = Localize(text)
 	local upper_case = not string.find(localized_text, "{#")
+	local disabled_func = menu_option_data and menu_option_data.disabled_func
+	local extra_info_func = menu_option_data and menu_option_data.extra_info_func
 
 	return {
 		element = {
@@ -1209,6 +1211,9 @@ local function create_menu_button(scenegraph_id, text, callback, menu_option_dat
 				{
 					content_id = "button_text",
 					pass_type = "hotspot",
+					content_change_function = function (content)
+						content.disable_button = disabled_func and disabled_func()
+					end,
 				},
 				{
 					pass_type = "text",
@@ -1243,6 +1248,18 @@ local function create_menu_button(scenegraph_id, text, callback, menu_option_dat
 					end,
 				},
 				{
+					pass_type = "text",
+					style_id = "text_extra_info",
+					text_id = "text_extra_info",
+					content_check_function = function (content)
+						local extra_info = extra_info_func and extra_info_func()
+
+						content.text_extra_info = extra_info
+
+						return extra_info
+					end,
+				},
+				{
 					content_id = "icon_content",
 					pass_type = "texture_uv",
 					style_id = "icon",
@@ -1269,6 +1286,7 @@ local function create_menu_button(scenegraph_id, text, callback, menu_option_dat
 			alpha_value = 255,
 			default_font_size = 24,
 			show_icon = false,
+			text_extra_info = "",
 			callback = callback,
 			menu_option_data = menu_option_data,
 			button_text = {},
@@ -1321,15 +1339,30 @@ local function create_menu_button(scenegraph_id, text, callback, menu_option_dat
 			text_disabled = {
 				font_size = 24,
 				font_type = "hell_shark",
-				horizontal_alignment = "left",
+				horizontal_alignment = "center",
 				localize = false,
 				vertical_alignment = "center",
 				word_wrap = false,
 				upper_case = upper_case,
-				text_color = Colors.get_color_table_with_alpha("gray", 50),
+				text_color = Colors.get_color_table_with_alpha("gray", 255),
 				offset = {
 					0,
 					0,
+					4,
+				},
+			},
+			text_extra_info = {
+				font_size = 18,
+				font_type = "hell_shark",
+				horizontal_alignment = "center",
+				localize = false,
+				upper_case = false,
+				vertical_alignment = "center",
+				word_wrap = false,
+				text_color = Colors.get_color_table_with_alpha("gray", 180),
+				offset = {
+					0,
+					-18,
 					4,
 				},
 			},

@@ -2157,7 +2157,7 @@ Talents.witch_hunter = {
 	},
 	{
 		buffer = "server",
-		icon = "victor_bountyhunter_regrowth",
+		icon = "victor_witchhunter_regrowth",
 		name = "victor_witchhunter_thp_ninjafencer",
 		num_ranks = 1,
 		display_name = BuffUtils.get_buff_template("thp_ninjafencer", "adventure").buffs[1].display_name,
@@ -2169,7 +2169,7 @@ Talents.witch_hunter = {
 	},
 	{
 		buffer = "server",
-		icon = "victor_bountyhunter_conqueror",
+		icon = "victor_witchhunter_bloodlust",
 		name = "victor_witchhunter_thp_linesman",
 		num_ranks = 1,
 		display_name = BuffUtils.get_buff_template("thp_linesman", "adventure").buffs[1].display_name,
@@ -2181,7 +2181,7 @@ Talents.witch_hunter = {
 	},
 	{
 		buffer = "server",
-		icon = "victor_bountyhunter_bloodlust",
+		icon = "victor_witchhunter_conqueror",
 		name = "victor_witchhunter_thp_smiter",
 		num_ranks = 1,
 		display_name = BuffUtils.get_buff_template("thp_smiter", "adventure").buffs[1].display_name,
