@@ -239,10 +239,10 @@ local rpc_status_change_bool_funcs = {
 
 		return true
 	end,
-	invisible = function (status_ext, status, level, status_bool, unit, unit_go_id, other_unit, other_unit_go_id)
-		status_ext:set_invisible(status_bool)
+	invisible = function (status_ext, status, level, status_bool, unit, unit_go_id, other_unit, other_unit_go_id, skip_third_person)
+		status_ext:set_invisible(status_bool, skip_third_person, nil, nil)
 
-		return true
+		return true, nil, nil, true
 	end,
 	in_end_zone = function (status_ext, status, level, status_bool, unit, unit_go_id, other_unit, other_unit_go_id)
 		status_ext:set_in_end_zone(status_bool, other_unit)
@@ -275,7 +275,7 @@ local rpc_status_change_bool_funcs = {
 	end,
 }
 
-StatusSystem.rpc_status_change_bool = function (self, channel_id, status_id, status_bool, game_object_id, other_object_id)
+StatusSystem.rpc_status_change_bool = function (self, channel_id, status_id, status_bool, game_object_id, other_object_id, skip_third_person)
 	local unit = self.unit_storage:unit(game_object_id)
 
 	if not unit or not Unit.alive(unit) then
@@ -289,17 +289,17 @@ StatusSystem.rpc_status_change_bool = function (self, channel_id, status_id, sta
 
 	fassert(rpc_status_change_bool_funcs[status], "Unhandled status %s", status)
 
-	local set_valid, actual_status_bool, actual_other_unit = rpc_status_change_bool_funcs[status](status_ext, status, level, status_bool, unit, game_object_id, other_unit, other_object_id)
+	local set_valid, actual_status_bool, actual_other_unit, skip_rpc = rpc_status_change_bool_funcs[status](status_ext, status, level, status_bool, unit, game_object_id, other_unit, other_object_id, skip_third_person or false)
 
-	if Managers.player.is_server then
+	if Managers.player.is_server and not skip_rpc then
 		local peer_id = CHANNEL_TO_PEER_ID[channel_id]
 
 		if set_valid then
-			Managers.state.network.network_transmit:send_rpc_clients_except("rpc_status_change_bool", peer_id, status_id, status_bool, game_object_id, other_object_id)
+			Managers.state.network.network_transmit:send_rpc_clients_except("rpc_status_change_bool", peer_id, status_id, status_bool, game_object_id, other_object_id, skip_third_person or false)
 		else
 			other_object_id = self.unit_storage:go_id(actual_other_unit) or NetworkConstants.invalid_game_object_id
 
-			Managers.state.network.network_transmit:send_rpc("rpc_status_change_bool", peer_id, status_id, actual_status_bool, game_object_id, other_object_id)
+			Managers.state.network.network_transmit:send_rpc("rpc_status_change_bool", peer_id, status_id, actual_status_bool, game_object_id, other_object_id, skip_third_person or false)
 		end
 	end
 end
@@ -412,7 +412,7 @@ StatusSystem.rpc_leap_start = function (self, channel_id, unit_id)
 
 	local status_extension = ScriptUnit.extension(unit, "status_system")
 
-	status_extension:leap_start(unit)
+	status_extension:leap_start()
 end
 
 StatusSystem.rpc_leap_finished = function (self, channel_id, unit_id)
@@ -424,7 +424,7 @@ StatusSystem.rpc_leap_finished = function (self, channel_id, unit_id)
 
 	local status_extension = ScriptUnit.extension(unit, "status_system")
 
-	status_extension:leap_finished(unit)
+	status_extension:leap_finished()
 end
 
 StatusSystem.rpc_set_blocking = function (self, channel_id, game_object_id, blocking)

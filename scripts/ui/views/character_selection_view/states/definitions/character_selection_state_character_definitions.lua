@@ -4,7 +4,7 @@ local video_window_width = 426
 local video_window_height = 240
 local career_info_size = {
 	450,
-	170,
+	160,
 }
 local NUM_PERKS = 6
 local scenegraph_definition = {
@@ -361,7 +361,7 @@ local scenegraph_definition = {
 		vertical_alignment = "top",
 		size = {
 			career_info_size[1] - 110,
-			career_info_size[2] - 90,
+			career_info_size[2] - 55,
 		},
 		position = {
 			90,
@@ -456,7 +456,7 @@ local scenegraph_definition = {
 		vertical_alignment = "top",
 		size = {
 			career_info_size[1] - 110,
-			career_info_size[2] - 90,
+			career_info_size[2] - 55,
 		},
 		position = {
 			90,

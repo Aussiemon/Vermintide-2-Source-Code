@@ -795,9 +795,30 @@ BackendInterfacePeddlerPlayFab._refresh_login_rewards_cb = function (self, exter
 
 	self._login_rewards = login_rewards
 
+	self:_update_store_rewards_claims(login_rewards)
+
 	if external_cb then
 		external_cb(login_rewards)
 	end
+end
+
+BackendInterfacePeddlerPlayFab._update_store_rewards_claims = function (self, login_rewards)
+	local backend_mirror = self._backend_mirror
+	local store_rewards_claims_json = backend_mirror:get_read_only_data("store_rewards_claims")
+
+	if type(store_rewards_claims_json) ~= "string" then
+		return
+	end
+
+	local store_rewards_claims = cjson.decode(store_rewards_claims_json)
+
+	store_rewards_claims.claims = login_rewards.claimed_rewards or store_rewards_claims.claims
+	store_rewards_claims.total_claims = login_rewards.total_claims
+	store_rewards_claims.type = login_rewards.event_type
+	store_rewards_claims.next_claim_timestamp = login_rewards.next_claim_timestamp
+	store_rewards_claims.end_of_claim_timestamp = login_rewards.end_of_claim_timestamp
+
+	backend_mirror:set_read_only_data("store_rewards_claims", cjson.encode(store_rewards_claims), true)
 end
 
 BackendInterfacePeddlerPlayFab.get_login_rewards = function (self)

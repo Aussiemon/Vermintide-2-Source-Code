@@ -1,5 +1,19 @@
 ﻿-- chunkname: @scripts/settings/dlcs/morris/damage_profile_templates_dlc_morris.lua
 
+local drop_off_ranges = {
+	carbine_dropoff_ranges = {
+		dropoff_end = 30,
+		dropoff_start = 15,
+	},
+	sniper_dropoff_ranges = {
+		dropoff_end = 50,
+		dropoff_start = 30,
+	},
+	machinegun_dropoff_ranges = {
+		dropoff_end = 30,
+		dropoff_start = 10,
+	},
+}
 local damage_templates = {
 	armor_breaker = {
 		charge_value = "light_attack",
@@ -146,7 +160,7 @@ local damage_templates = {
 				attack = 0.3,
 				impact = 0.25,
 			},
-			range_modifier_settings = carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	we_deus_01_dot = {
@@ -576,7 +590,7 @@ local damage_templates = {
 				attack = 0.075,
 				impact = 0.075,
 			},
-			range_modifier_settings = machinegun_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.machinegun_dropoff_ranges,
 		},
 	},
 	blood_storm = {
@@ -1097,7 +1111,7 @@ DamageProfileTemplates.dr_deus_01 = {
 			attack = 0.6,
 			impact = 0.3,
 		},
-		range_modifier_settings = sniper_dropoff_ranges,
+		range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 	},
 }
 DamageProfileTemplates.dr_deus_01_explosion = {

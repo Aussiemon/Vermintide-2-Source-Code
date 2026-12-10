@@ -710,7 +710,7 @@ settings.proc_functions = {
 			local cooldown_removed = buff.template.multiplier
 			local career_extension = ScriptUnit.extension(owner_unit, "career_system")
 
-			career_extension:reduce_activated_ability_cooldown_percent(cooldown_removed)
+			career_extension:reduce_activated_ability_cooldown_percent(cooldown_removed, nil, nil, true)
 		end
 	end,
 	sienna_necromancer_add_recast_ready = function (owner_unit, buff, params)

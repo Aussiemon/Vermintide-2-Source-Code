@@ -616,15 +616,12 @@ GenericStatusExtension.blocked_attack = function (self, fatigue_type, attacking_
 
 	if player then
 		local buff_extension = self.buff_extension
-		local all_blocks_parry_buff = "power_up_deus_block_procs_parry_exotic"
-		local all_blocks_parry = buff_extension:has_buff_type(all_blocks_parry_buff)
 		local is_timed_block = false
-		local t = Managers.time:time("game")
 
-		if self.timed_block and (t < self.timed_block or all_blocks_parry) then
+		is_timed_block = self:is_timed_block()
+
+		if is_timed_block then
 			buff_extension:trigger_procs("on_timed_block", attacking_unit)
-
-			is_timed_block = true
 		end
 
 		if not player.remote then
@@ -692,6 +689,25 @@ GenericStatusExtension.blocked_attack = function (self, fatigue_type, attacking_
 
 		World.create_particles(self.world, "fx/wpnfx_sword_spark_parry", particle_position)
 	end
+end
+
+GenericStatusExtension.start_timed_block = function (self, t)
+	local duration = self.buff_extension:apply_buffs_to_value(0.5, "timed_block_duration")
+
+	self.timed_block = t + duration
+end
+
+GenericStatusExtension.is_timed_block = function (self)
+	local buff_extension = self.buff_extension
+	local all_blocks_parry_buff = "power_up_deus_block_procs_parry_exotic"
+	local all_blocks_parry = buff_extension:has_buff_type(all_blocks_parry_buff)
+	local t = Managers.time:time("game")
+
+	if self.timed_block and (t < self.timed_block or all_blocks_parry) then
+		return true
+	end
+
+	return false
 end
 
 GenericStatusExtension.set_shielded = function (self, shielded)
@@ -1012,9 +1028,9 @@ GenericStatusExtension.set_block_broken = function (self, block_broken, t, attac
 		local attacker_go_id = Managers.state.unit_storage:go_id(attacker_unit) or 0
 
 		if self.is_server then
-			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.block_broken, block_broken, unit_go_id, attacker_go_id)
+			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.block_broken, block_broken, unit_go_id, attacker_go_id, false)
 		else
-			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.block_broken, block_broken, unit_go_id, attacker_go_id)
+			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.block_broken, block_broken, unit_go_id, attacker_go_id, false)
 		end
 	end
 end
@@ -1032,9 +1048,9 @@ GenericStatusExtension.set_gutter_runner_leaping = function (self, gutter_runner
 		local unit_go_id = Managers.state.unit_storage:go_id(self.unit)
 
 		if self.is_server then
-			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.gutter_runner_leaping, gutter_runner_leaping, unit_go_id, 0)
+			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.gutter_runner_leaping, gutter_runner_leaping, unit_go_id, 0, false)
 		else
-			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.gutter_runner_leaping, gutter_runner_leaping, unit_go_id, 0)
+			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.gutter_runner_leaping, gutter_runner_leaping, unit_go_id, 0, false)
 		end
 	end
 end
@@ -1057,9 +1073,9 @@ GenericStatusExtension.set_reviving = function (self, reviving, revivee_unit)
 		local revivee_unit_go_id = Managers.state.unit_storage:go_id(revivee_unit) or 0
 
 		if self.is_server then
-			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.reviving, reviving, unit_go_id, revivee_unit_go_id)
+			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.reviving, reviving, unit_go_id, revivee_unit_go_id, false)
 		else
-			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.reviving, reviving, unit_go_id, revivee_unit_go_id)
+			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.reviving, reviving, unit_go_id, revivee_unit_go_id, false)
 		end
 	end
 end
@@ -1128,7 +1144,7 @@ GenericStatusExtension.set_pounced_down = function (self, pounced_down, pouncer_
 		local go_id = Managers.state.unit_storage:go_id(self.unit)
 		local enemy_go_id = Managers.state.unit_storage:go_id(pouncer_unit) or NetworkConstants.invalid_game_object_id
 
-		Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.pounced_down, pounced_down, go_id, enemy_go_id)
+		Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.pounced_down, pounced_down, go_id, enemy_go_id, false)
 	end
 
 	if pounced_down then
@@ -1180,9 +1196,9 @@ GenericStatusExtension.set_crouching = function (self, crouching)
 		local go_id = Managers.state.unit_storage:go_id(self.unit)
 
 		if self.is_server then
-			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.crouching, crouching, go_id, 0)
+			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.crouching, crouching, go_id, 0, false)
 		else
-			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.crouching, crouching, go_id, 0)
+			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.crouching, crouching, go_id, 0, false)
 		end
 	end
 end
@@ -1662,16 +1678,28 @@ GenericStatusExtension.set_catapulted = function (self, catapulted, velocity)
 	end
 end
 
-GenericStatusExtension.leap_start = function (self, unit)
-	local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
+GenericStatusExtension.leap_start = function (self)
+	self.leaping = true
 
-	buff_extension:trigger_procs("on_leap_start")
+	self.buff_extension:trigger_procs("on_leap_start")
+
+	if not self.is_server then
+		local go_id = Managers.state.unit_storage:go_id(self.unit)
+
+		Managers.state.network.network_transmit:send_rpc_server("rpc_leap_start", go_id)
+	end
 end
 
-GenericStatusExtension.leap_finished = function (self, unit)
-	local buff_extension = ScriptUnit.has_extension(unit, "buff_system")
+GenericStatusExtension.leap_finished = function (self)
+	self.leaping = false
 
-	buff_extension:trigger_procs("on_leap_finished")
+	self.buff_extension:trigger_procs("on_leap_finished")
+
+	if not self.is_server then
+		local go_id = Managers.state.unit_storage:go_id(self.unit)
+
+		Managers.state.network.network_transmit:send_rpc_server("rpc_leap_finished", go_id)
+	end
 end
 
 GenericStatusExtension.set_inside_transport_unit = function (self, unit)
@@ -2299,6 +2327,10 @@ GenericStatusExtension.is_block_broken = function (self)
 	return self.block_broken
 end
 
+GenericStatusExtension.is_leaping = function (self)
+	return self.leaping
+end
+
 GenericStatusExtension.is_gutter_runner_leaping = function (self)
 	return self.gutter_runner_leaping
 end
@@ -2346,7 +2378,7 @@ GenericStatusExtension.current_move_speed_multiplier = function (self)
 	return math.lerp(self.move_speed_multiplier, 1, lerp_t)
 end
 
-GenericStatusExtension.set_invisible = function (self, invisible, skip_third_person, reason)
+GenericStatusExtension.set_invisible = function (self, invisible, skip_third_person, reason, skip_stealth_proc)
 	assert(not not reason ~= not not self.is_husk, "Setting invisibility is only allowed locally.")
 
 	if not self.is_husk then
@@ -2424,10 +2456,12 @@ GenericStatusExtension.set_invisible = function (self, invisible, skip_third_per
 
 	local buff_extension = self.buff_extension
 
-	if invisible then
-		buff_extension:trigger_procs("on_invisible")
-	else
-		buff_extension:trigger_procs("on_visible")
+	if not skip_stealth_proc then
+		if invisible then
+			buff_extension:trigger_procs("on_invisible")
+		else
+			buff_extension:trigger_procs("on_visible")
+		end
 	end
 
 	if not self.is_husk then
@@ -2437,9 +2471,9 @@ GenericStatusExtension.set_invisible = function (self, invisible, skip_third_per
 			local go_id = Managers.state.unit_storage:go_id(unit)
 
 			if self.is_server then
-				network_manager.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.invisible, invisible, go_id, 0)
+				network_manager.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.invisible, invisible, go_id, 0, skip_third_person or false)
 			else
-				network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.invisible, invisible, go_id, 0)
+				network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.invisible, invisible, go_id, 0, skip_third_person or false)
 			end
 		end
 	end
@@ -2564,9 +2598,9 @@ GenericStatusExtension.set_is_dodging = function (self, is_dodging)
 		local go_id = Managers.state.unit_storage:go_id(self.unit)
 
 		if self.is_server then
-			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.dodging, is_dodging, go_id, 0)
+			Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.dodging, is_dodging, go_id, 0, false)
 		else
-			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, is_dodging, go_id, 0)
+			Managers.state.network.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, is_dodging, go_id, 0, false)
 		end
 	end
 end
@@ -2633,21 +2667,21 @@ GenericStatusExtension.hot_join_sync = function (self, sender)
 			RPC.rpc_hooked_sync(channel_id, pack_master_status_id, self_game_object_id, time_left)
 		end
 
-		RPC.rpc_status_change_bool(channel_id, pack_master_status_id, is_grabbed, self_game_object_id, grabber_go_id)
+		RPC.rpc_status_change_bool(channel_id, pack_master_status_id, is_grabbed, self_game_object_id, grabber_go_id, false)
 	end
 
 	local ledge_hanging_unit_game_object_id = self.is_ledge_hanging and network_manager:unit_game_object_id(self.current_ledge_hanging_unit) or 0
 	local pouncer_unit_game_object_id = self.pounced_down and network_manager:unit_game_object_id(self.pouncer_unit) or 0
 	local current_ladder_unit_game_object_id = self.on_ladder and network_manager:unit_game_object_id(self.current_ladder_unit) or 0
 
-	RPC.rpc_status_change_bool(channel_id, lookup.pounced_down, self.pounced_down, self_game_object_id, pouncer_unit_game_object_id)
-	RPC.rpc_status_change_bool(channel_id, lookup.pushed, self.pushed, self_game_object_id, 0)
-	RPC.rpc_status_change_bool(channel_id, lookup.charged, self.charged, self_game_object_id, 0)
-	RPC.rpc_status_change_bool(channel_id, lookup.dead, self.dead, self_game_object_id, 0)
+	RPC.rpc_status_change_bool(channel_id, lookup.pounced_down, self.pounced_down, self_game_object_id, pouncer_unit_game_object_id, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.pushed, self.pushed, self_game_object_id, 0, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.charged, self.charged, self_game_object_id, 0, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.dead, self.dead, self_game_object_id, 0, false)
 
 	local tentacle_grabber_go_id = network_manager:unit_game_object_id(self.grabbed_by_tentacle_unit) or NetworkConstants.invalid_game_object_id
 
-	RPC.rpc_status_change_bool(channel_id, lookup.grabbed_by_tentacle, self.grabbed_by_tentacle, self_game_object_id, tentacle_grabber_go_id)
+	RPC.rpc_status_change_bool(channel_id, lookup.grabbed_by_tentacle, self.grabbed_by_tentacle, self_game_object_id, tentacle_grabber_go_id, false)
 
 	if self.grabbed_by_tentacle_status and self.grabbed_by_tentacle_status ~= "grabbed" then
 		local grabbed_substatus_id = NetworkLookup.grabbed_by_tentacle[self.grabbed_by_tentacle_status]
@@ -2657,7 +2691,7 @@ GenericStatusExtension.hot_join_sync = function (self, sender)
 
 	local chaos_spawn_grabber_go_id = network_manager:unit_game_object_id(self.grabbed_by_chaos_spawn_unit) or NetworkConstants.invalid_game_object_id
 
-	RPC.rpc_status_change_bool(channel_id, lookup.grabbed_by_chaos_spawn, self.grabbed_by_chaos_spawn, self_game_object_id, chaos_spawn_grabber_go_id)
+	RPC.rpc_status_change_bool(channel_id, lookup.grabbed_by_chaos_spawn, self.grabbed_by_chaos_spawn, self_game_object_id, chaos_spawn_grabber_go_id, false)
 
 	if self.grabbed_by_chaos_spawn_status and self.grabbed_by_chaos_spawn_status ~= "grabbed" then
 		local grabbed_substatus_id = NetworkLookup.grabbed_by_chaos_spawn[self.grabbed_by_chaos_spawn_status]
@@ -2673,17 +2707,17 @@ GenericStatusExtension.hot_join_sync = function (self, sender)
 	if self.knocked_down then
 		local knocked_down_status_id = lookup.knocked_down
 
-		RPC.rpc_status_change_bool(channel_id, knocked_down_status_id, true, self_game_object_id, 0)
+		RPC.rpc_status_change_bool(channel_id, knocked_down_status_id, true, self_game_object_id, 0, false)
 	end
 
 	local vortex_unit_id = self.in_vortex and network_manager:unit_game_object_id(self.in_vortex_unit) or NetworkConstants.invalid_game_object_id
 
-	RPC.rpc_status_change_bool(channel_id, lookup.in_vortex, self.in_vortex, self_game_object_id, vortex_unit_id)
-	RPC.rpc_status_change_bool(channel_id, lookup.crouching, self.crouching, self_game_object_id, 0)
-	RPC.rpc_status_change_bool(channel_id, lookup.pulled_up, self.pulled_up, self_game_object_id, 0)
-	RPC.rpc_status_change_bool(channel_id, lookup.ladder_climbing, self.on_ladder, self_game_object_id, current_ladder_unit_game_object_id)
-	RPC.rpc_status_change_bool(channel_id, lookup.ledge_hanging, self.is_ledge_hanging, self_game_object_id, ledge_hanging_unit_game_object_id)
-	RPC.rpc_status_change_bool(channel_id, lookup.in_end_zone, self.in_end_zone, self_game_object_id, 0)
+	RPC.rpc_status_change_bool(channel_id, lookup.in_vortex, self.in_vortex, self_game_object_id, vortex_unit_id, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.crouching, self.crouching, self_game_object_id, 0, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.pulled_up, self.pulled_up, self_game_object_id, 0, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.ladder_climbing, self.on_ladder, self_game_object_id, current_ladder_unit_game_object_id, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.ledge_hanging, self.is_ledge_hanging, self_game_object_id, ledge_hanging_unit_game_object_id, false)
+	RPC.rpc_status_change_bool(channel_id, lookup.in_end_zone, self.in_end_zone, self_game_object_id, 0, false)
 end
 
 GenericStatusExtension.set_in_end_zone = function (self, in_end_zone, end_zone_unit)
@@ -2693,7 +2727,7 @@ GenericStatusExtension.set_in_end_zone = function (self, in_end_zone, end_zone_u
 
 		end_zone_go_id = end_zone_go_id or NetworkConstants.invalid_game_object_id
 
-		Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.in_end_zone, in_end_zone, go_id, end_zone_go_id)
+		Managers.state.network.network_transmit:send_rpc_clients("rpc_status_change_bool", NetworkLookup.statuses.in_end_zone, in_end_zone, go_id, end_zone_go_id, false)
 	end
 
 	self.in_end_zone = in_end_zone
@@ -2756,7 +2790,7 @@ GenericStatusExtension._on_player_joined_party = function (self, peer_id, local_
 			local channel_id = PEER_ID_TO_CHANNEL[peer_id]
 
 			if self_game_object_id then
-				RPC.rpc_status_change_bool(channel_id, lookup.invisible, true, self_game_object_id, 0)
+				RPC.rpc_status_change_bool(channel_id, lookup.invisible, true, self_game_object_id, 0, false)
 			end
 		end
 	end

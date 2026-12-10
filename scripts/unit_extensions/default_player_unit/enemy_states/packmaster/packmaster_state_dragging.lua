@@ -105,7 +105,7 @@ PackmasterStateDragging.update = function (self, unit, input, dt, context, t)
 	local status_ext = ScriptUnit.has_extension(target_unit, "status_system")
 	local target_ledge_hanging = status_ext and status_ext:get_is_ledge_hanging()
 
-	if not HEALTH_ALIVE[target_unit] or target_ledge_hanging then
+	if not HEALTH_ALIVE[target_unit] or target_ledge_hanging or status_ext and status_ext:is_knocked_down() then
 		csm:change_state("walking", params)
 
 		return

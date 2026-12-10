@@ -145,6 +145,8 @@ StatBuffApplicationMethods = {
 	ranged_additional_penetrations = "stacking_bonus",
 	reduced_non_burn_damage = "stacking_multiplier",
 	reduced_overcharge = "stacking_multiplier",
+	reduced_overcharge_from_charged_spells = "stacking_multiplier",
+	reduced_overcharge_from_instant_spells = "stacking_multiplier",
 	reduced_overcharge_from_passive = "stacking_multiplier",
 	reduced_ranged_charge_time = "stacking_multiplier",
 	reduced_spread = "stacking_multiplier",
@@ -159,6 +161,7 @@ StatBuffApplicationMethods = {
 	stun_duration = "stacking_multiplier",
 	throw_speed_increase = "stacking_multiplier",
 	timed_block_cost = "stacking_multiplier",
+	timed_block_duration = "stacking_multiplier",
 	total_ammo = "stacking_multiplier",
 	unbalanced_damage_dealt = "stacking_multiplier",
 	unbalanced_damage_taken = "stacking_bonus",
@@ -191,10 +194,12 @@ ProcEvents = {
 	"on_hit_by_other",
 	"on_kill",
 	"on_kill_elite_special",
+	"on_kill_elite_special_boss",
 	"on_boss_killed",
 	"on_special_killed",
 	"on_elite_killed",
 	"on_pingable_target_killed",
+	"on_witch_hunt_target_killed",
 	"on_block_broken",
 	"on_knocked_down",
 	"on_ledge_hang_start",
@@ -209,6 +214,7 @@ ProcEvents = {
 	"on_assisted_ally",
 	"on_push",
 	"on_damage_taken",
+	"on_damage_taken_from_enemy",
 	"on_consumable_picked_up",
 	"on_reload",
 	"on_ammo_used",
@@ -261,6 +267,7 @@ ProcEvents = {
 	"on_grenade_use",
 	"on_full_charge",
 	"on_charge_finished",
+	"on_charge_started",
 	"on_ability_recharged",
 	"on_ability_cooldown_started",
 	"on_extra_ability_consumed",
@@ -296,7 +303,7 @@ ProcEventParams = {
 	on_player_damage_dealt = make_proc_param_lookup("attacked_unit", "damage_amount", "hit_zone_name", "no_crit_headshot_damage", "is_critical_strike", "buff_attack_type", "target_index", "damage_source", "first_hit", "PROC_MODIFIABLE"),
 	on_damage_dealt = make_proc_param_lookup("attacked_unit", "attacker_unit", "damage_amount", "hit_zone_name", "no_crit_headshot_damage", "is_critical_strike", "buff_attack_type", "target_index", "damage_source", "damage_type", "first_hit", "PROC_MODIFIABLE"),
 	on_critical_hit = make_proc_param_lookup("hit_unit", "attack_type", "hit_zone_name", "target_number", "buff_type"),
-	on_ranged_hit = make_proc_param_lookup("hit_unit", "attack_type", "hit_zone_name", "target_number", "buff_type", "is_critical", "unmodified"),
+	on_melee_hit = make_proc_param_lookup("hit_unit", "attack_type", "hit_zone_name", "target_number", "buff_type", "is_critical", "unmodified"),
 	on_ranged_hit = make_proc_param_lookup("attaker_unit", "attack_type", "hit_zone_name", "target_number", "buff_type", "is_critical", "unmodified"),
 	on_hit = make_proc_param_lookup("hit_unit", "attack_type", "hit_zone_name", "target_number", "buff_type", "is_critical", "unmodified"),
 	on_staggered = make_proc_param_lookup("target_unit", "damage_profile", "attacker_unit", "stagger_type", "stagger_duration", "stagger_value", "buff_type", "target_index"),
@@ -750,6 +757,40 @@ ProcFunctions = {
 						DamageUtils.heal_network(owner_unit, owner_unit, heal_amount, "heal_from_proc")
 					end
 				end
+			end
+		end
+	end,
+	markus_huntsman_restore_thp_on_ranged_headshot_kill = function (owner_unit, buff, params)
+		if not Managers.state.network.is_server then
+			return
+		end
+
+		local killing_blow_table = params[1]
+		local killer_unit = killing_blow_table[DamageDataIndex.ATTACKER]
+		local breed_data = params[2]
+		local can_trigger
+
+		if breed_data then
+			can_trigger = breed_data.elite or breed_data.special
+		end
+
+		local heal_amount = buff.bonus
+		local hit_unit = params[3]
+		local hit_unit_params = params[1]
+		local hit_zone_name = hit_unit_params[4]
+		local buff_type = hit_unit_params[14]
+		local breed = AiUtils.unit_breed(hit_unit)
+
+		if ALIVE[owner_unit] and can_trigger and owner_unit == killer_unit and breed and (buff_type == "projectile" or buff_type == "instant_projectile") and (hit_zone_name == "head" or hit_zone_name == "neck" or hit_zone_name == "weakspot") then
+			buff.has_procced = true
+
+			local network_manager = Managers.state.network
+			local network_transmit = network_manager.network_transmit
+			local heal_type_id = NetworkLookup.heal_types.buff
+			local unit_go_id = network_manager:unit_game_object_id(owner_unit)
+
+			if unit_go_id then
+				network_transmit:send_rpc_server("rpc_request_heal", unit_go_id, heal_amount, heal_type_id)
 			end
 		end
 	end,
@@ -1335,7 +1376,7 @@ ProcFunctions = {
 				local career_extension = ScriptUnit.has_extension(owner_unit, "career_system")
 				local cooldown_reduction = template.cooldown_reduction
 
-				career_extension:reduce_activated_ability_cooldown_percent(cooldown_reduction)
+				career_extension:reduce_activated_ability_cooldown_percent(cooldown_reduction, nil, nil, true)
 
 				buff.can_trigger = false
 			end
@@ -1973,6 +2014,60 @@ ProcFunctions = {
 			end
 		end
 	end,
+	add_buffs = function (unit, buff, params)
+		if ALIVE[unit] then
+			local buff_template = buff.template
+			local buff_list = buff_template.buffs_to_add
+
+			for i = 1, #buff_list do
+				local buff_name = buff_list[i]
+				local buff_extension = ScriptUnit.extension(unit, "buff_system")
+				local network_manager = Managers.state.network
+				local network_transmit = network_manager.network_transmit
+				local unit_object_id = network_manager:unit_game_object_id(unit)
+				local buff_template_name_id = NetworkLookup.buff_templates[buff_name]
+
+				if is_server() then
+					buff_extension:add_buff(buff_name, {
+						attacker_unit = unit,
+					})
+					network_transmit:send_rpc_clients("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, false)
+				else
+					network_transmit:send_rpc_server("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, true)
+				end
+			end
+		end
+	end,
+	add_buff_remove_self_after = function (unit, buff, params)
+		if ALIVE[unit] then
+			local buff_template = buff.template
+			local buff_name = buff_template.buff_to_add
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+			local network_manager = Managers.state.network
+			local network_transmit = network_manager.network_transmit
+			local unit_object_id = network_manager:unit_game_object_id(unit)
+			local buff_template_name_id = NetworkLookup.buff_templates[buff_name]
+
+			if is_server() then
+				buff_extension:add_buff(buff_name, {
+					attacker_unit = unit,
+				})
+				network_transmit:send_rpc_clients("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, false)
+			else
+				network_transmit:send_rpc_server("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, true)
+			end
+
+			buff_extension:remove_buff(buff.id)
+		end
+	end,
+	add_buff_remove_self_after_local = function (unit, buff, params)
+		if ALIVE[unit] then
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+
+			BuffFunctionTemplates.functions.add_buff_local(unit, buff, params)
+			buff_extension:remove_buff(buff.id)
+		end
+	end,
 	victor_witchhunter_ping_enemy_attack_speed = function (owner_unit, buff, params)
 		if not ALIVE[owner_unit] then
 			return
@@ -2372,10 +2467,8 @@ ProcFunctions = {
 
 		if ALIVE[owner_unit] then
 			local ai_buff_extension = ScriptUnit.has_extension(killed_unit, "buff_system")
-			local buff_template = buff.template
-			local proc_chance = buff_template.proc_chance
 
-			if proc_chance >= math.random() and (ai_buff_extension and ai_buff_extension:has_buff_perk(buff_perks.burning) or ai_buff_extension:has_buff_perk(buff_perks.burning_balefire) or ai_buff_extension:has_buff_perk(buff_perks.burning_elven_magic)) then
+			if ai_buff_extension and ai_buff_extension:has_buff_perk(buff_perks.burning) or ai_buff_extension:has_buff_perk(buff_perks.burning_balefire) or ai_buff_extension:has_buff_perk(buff_perks.burning_elven_magic) then
 				local career_extension = ScriptUnit.has_extension(owner_unit, "career_system")
 				local area_damage_system = Managers.state.entity:system("area_damage_system")
 				local position = POSITION_LOOKUP[killed_unit]
@@ -2392,8 +2485,13 @@ ProcFunctions = {
 	end,
 	sienna_burn_push_on_charged_attacks = function (owner_unit, buff, params)
 		local attack_type = params[2]
+		local target_number = params[4]
 
 		if attack_type ~= "heavy_attack" then
+			return
+		end
+
+		if target_number and target_number ~= 1 then
 			return
 		end
 
@@ -2411,9 +2509,20 @@ ProcFunctions = {
 		end
 
 		if ALIVE[owner_unit] then
+			local buff_template = buff.template
+			local buff_name = buff_template.buff_to_remove
 			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+			local buffs = buff_extension:get_stacking_buff(buff_name)
 
-			buff_extension:remove_buff(buff.id)
+			if buffs then
+				local num_stacks = #buffs
+
+				if num_stacks > 0 then
+					local buff_id = buffs[num_stacks].id
+
+					buff_extension:remove_buff(buff_id)
+				end
+			end
 		end
 	end,
 	add_buff_on_ranged_headshot = function (owner_unit, buff, params)
@@ -2494,9 +2603,9 @@ ProcFunctions = {
 
 			if talent_extension:has_talent("bardin_slayer_passive_cooldown_reduction_on_max_stacks", "dwarf_ranger", true) then
 				local num_stacks = buff_extension:num_buff_type(buff_name)
-				local max_stacks = buff.template.max_stacks
+				local required_stacks = buff.template.max_stacks
 
-				if num_stacks == max_stacks then
+				if required_stacks <= num_stacks then
 					buff_system:add_buff(owner_unit, "bardin_slayer_passive_cooldown_reduction_on_max_stacks", owner_unit, false)
 				end
 			end
@@ -2665,9 +2774,11 @@ ProcFunctions = {
 		local buff_extension = ScriptUnit.has_extension(owner_unit, "buff_system")
 
 		if buff_extension and not buff_extension:has_buff_type("kerillian_shade_backstabs_replenishes_ammunition_cooldown") then
-			if ALIVE[owner_unit] then
+			local killing_blow_table = params[1]
+			local backstab_multiplier = killing_blow_table[DamageDataIndex.BACKSTAB_MULTIPLIER]
+
+			if ALIVE[owner_unit] and backstab_multiplier and backstab_multiplier > 1 then
 				local weapon_slot = "slot_ranged"
-				local ammo_amount = buff.bonus
 				local inventory_extension = ScriptUnit.extension(owner_unit, "inventory_system")
 				local slot_data = inventory_extension:get_slot_data(weapon_slot)
 				local right_unit_1p = slot_data.right_unit_1p
@@ -2675,13 +2786,30 @@ ProcFunctions = {
 				local right_hand_ammo_extension = ScriptUnit.has_extension(right_unit_1p, "ammo_system")
 				local left_hand_ammo_extension = ScriptUnit.has_extension(left_unit_1p, "ammo_system")
 				local ammo_extension = right_hand_ammo_extension or left_hand_ammo_extension
+				local buff_template = buff.template
+				local ammo_bonus_fraction = buff_template.bonus_fraction
+				local ammo_amount = math.max(math.round(ammo_extension:max_ammo() * ammo_bonus_fraction), 1)
 
 				if ammo_extension then
-					ammo_extension:add_ammo_to_reserve(ammo_amount)
+					local total_ammo_held = ammo_extension._current_ammo + ammo_extension._available_ammo
+
+					if total_ammo_held < ammo_extension._max_ammo then
+						ammo_extension:add_ammo_to_reserve(ammo_amount)
+					end
+				end
+
+				local energy_extension = ScriptUnit.has_extension(owner_unit, "energy_system")
+
+				if energy_extension then
+					local max_energy = energy_extension:get_max()
+					local current_energy = energy_extension:get_current()
+					local energy_amount = ammo_bonus_fraction * max_energy
+
+					if current_energy < max_energy then
+						energy_extension:add_energy(energy_amount)
+					end
 				end
 			end
-
-			buff_extension:add_buff("kerillian_shade_backstabs_replenishes_ammunition_cooldown")
 		end
 	end,
 	end_huntsman_stealth = function (owner_unit, buff, params)
@@ -2795,6 +2923,56 @@ ProcFunctions = {
 			end
 		end
 	end,
+	victor_bounty_hunter_full_reload_on_elite_kill = function (owner_unit, buff, params)
+		if not is_local(owner_unit) then
+			return
+		end
+
+		if ALIVE[owner_unit] then
+			local killing_blow = params[1]
+			local damage_source_name = killing_blow[DamageDataIndex.DAMAGE_SOURCE_NAME]
+
+			do
+				local weapon_slot = "slot_melee"
+				local inventory_extension = ScriptUnit.extension(owner_unit, "inventory_system")
+				local slot_data = inventory_extension:get_slot_data(weapon_slot)
+
+				if not slot_data then
+					return
+				end
+
+				local item_data = slot_data.item_data
+
+				if damage_source_name ~= item_data.name then
+					return
+				end
+			end
+
+			local weapon_slot = "slot_ranged"
+			local inventory_extension = ScriptUnit.extension(owner_unit, "inventory_system")
+			local slot_data = inventory_extension:get_slot_data(weapon_slot)
+			local right_unit_1p = slot_data.right_unit_1p
+			local left_unit_1p = slot_data.left_unit_1p
+			local right_hand_ammo_extension = ScriptUnit.has_extension(right_unit_1p, "ammo_system")
+			local left_hand_ammo_extension = ScriptUnit.has_extension(left_unit_1p, "ammo_system")
+			local ammo_extension = right_hand_ammo_extension or left_hand_ammo_extension
+			local current_ammo = ammo_extension:remaining_ammo()
+
+			if current_ammo <= 1 and ammo_extension and not ammo_extension:clip_full() then
+				local current_clip_size = ammo_extension:clip_size()
+				local ammo_left_in_clip = ammo_extension:ammo_count()
+				local ammo_to_add = math.min(current_clip_size - ammo_left_in_clip, current_ammo)
+
+				ammo_extension._ammo_immediately_available = true
+
+				ammo_extension:add_ammo(ammo_to_add)
+
+				ammo_extension._ammo_immediately_available = false
+
+				ammo_extension:remove_ammo(ammo_to_add)
+			end
+		end
+	end,
 	victor_bounty_hunter_reload_on_kill = function (owner_unit, buff, params)
 		if not is_local(owner_unit) then
 			return
@@ -2803,6 +2981,15 @@ ProcFunctions = {
 		if ALIVE[owner_unit] then
 			local killing_blow = params[1]
 			local damage_source_name = killing_blow[DamageDataIndex.DAMAGE_SOURCE_NAME]
+			local talent_extension = ScriptUnit.extension(owner_unit, "talent_system")
+
+			if talent_extension:has_talent("victor_bountyhunter_restore_ammo_on_elite_kill_2") then
+				local killed_unit_breed_data = params[2]
+
+				if killed_unit_breed_data.elite then
+					return
+				end
+			end
 
 			do
 				local weapon_slot = "slot_melee"
@@ -2898,21 +3085,69 @@ ProcFunctions = {
 			end
 		end
 	end,
-	victor_bounty_blast_streak_buff = function (owner_unit, buff, params)
+	victor_bounty_ammo_on_ability_kill = function (owner_unit, buff, params)
 		if not is_local(owner_unit) then
 			return
 		end
 
 		if ALIVE[owner_unit] then
-			local damage_type = params[5]
+			local killing_blow = params[1]
+			local damage_source_name = killing_blow[DamageDataIndex.DAMAGE_SOURCE_NAME]
 
-			if damage_type ~= "RANGED_ABILITY" then
+			if damage_source_name ~= "victor_bountyhunter_career_skill_weapon" then
 				return
 			end
 
-			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+			local buff_template = buff.template
+			local bonus_amount = buff_template.bonus
+			local bonus_cooldown_reduction = buff_template.cooldown_reduction
+			local ammo_multipler = buff_template.ammo_multipler
+			local killed_unit_breed_data = params[2]
 
-			buff_extension:remove_buff(buff.id)
+			if killed_unit_breed_data.elite or killed_unit_breed_data.special then
+				bonus_amount = buff_template.bonus * buff_template.elite_multiplier
+				bonus_cooldown_reduction = buff_template.cooldown_reduction * buff_template.elite_multiplier
+				ammo_multipler = buff_template.ammo_multipler * buff_template.elite_multiplier
+			end
+
+			local buff_name = buff_template.buff_to_add
+			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+			local network_manager = Managers.state.network
+			local network_transmit = network_manager.network_transmit
+			local buff_template_name_id = NetworkLookup.buff_templates[buff_name]
+			local unit_object_id = network_manager:unit_game_object_id(owner_unit)
+
+			for i = 1, bonus_amount do
+				if is_server() then
+					buff_extension:add_buff(buff_name, {
+						attacker_unit = owner_unit,
+					})
+					network_transmit:send_rpc_clients("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, false)
+				else
+					network_transmit:send_rpc_server("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, true)
+				end
+			end
+
+			local weapon_slot = "slot_ranged"
+			local inventory_extension = ScriptUnit.extension(owner_unit, "inventory_system")
+			local slot_data = inventory_extension:get_slot_data(weapon_slot)
+			local right_unit_1p = slot_data.right_unit_1p
+			local left_unit_1p = slot_data.left_unit_1p
+			local right_hand_ammo_extension = ScriptUnit.has_extension(right_unit_1p, "ammo_system")
+			local left_hand_ammo_extension = ScriptUnit.has_extension(left_unit_1p, "ammo_system")
+			local ammo_extension = right_hand_ammo_extension or left_hand_ammo_extension
+			local max_ammo = ammo_extension:max_ammo()
+			local ammo_amount = math.floor(max_ammo * ammo_multipler)
+
+			if ammo_extension then
+				ammo_extension:add_ammo_to_reserve(ammo_amount)
+			end
+
+			local career_extension = ScriptUnit.extension(owner_unit, "career_system")
+
+			if career_extension then
+				career_extension:reduce_activated_ability_cooldown_percent(bonus_cooldown_reduction, nil, nil, true)
+			end
 		end
 	end,
 	victor_bountyhunter_blessed_combat = function (owner_unit, buff, params)
@@ -3028,15 +3263,56 @@ ProcFunctions = {
 			end
 		end
 	end,
+	add_team_buff_on_melee_critical_hit = function (owner_unit, buff, params)
+		if Unit.alive(owner_unit) then
+			local buff_type = params[5]
+			local is_critical = params[6]
+
+			if is_critical and MeleeBuffTypes[buff_type] then
+				local side = Managers.state.side.side_by_unit[owner_unit]
+				local player_and_bot_units = side.PLAYER_AND_BOT_UNITS
+				local num_targets = #player_and_bot_units
+				local range = 40
+				local buff_template = buff.template
+				local network_manager = Managers.state.network
+				local network_transmit = network_manager.network_transmit
+				local unit_object_id = network_manager:unit_game_object_id(owner_unit)
+				local owner_position = POSITION_LOOKUP[owner_unit]
+				local range_squared = range * range
+
+				for i = 1, num_targets do
+					local target_unit = player_and_bot_units[i]
+					local ally_position = POSITION_LOOKUP[target_unit]
+					local distance_squared = Vector3.distance_squared(owner_position, ally_position)
+
+					if distance_squared < range_squared then
+						local buff_to_add = buff_template.buff_to_add
+						local target_unit_object_id = network_manager:unit_game_object_id(target_unit)
+						local target_buff_extension = ScriptUnit.extension(target_unit, "buff_system")
+						local buff_template_name_id = NetworkLookup.buff_templates[buff_to_add]
+
+						if is_server() then
+							target_buff_extension:add_buff(buff_to_add)
+							network_transmit:send_rpc_clients("rpc_add_buff", target_unit_object_id, buff_template_name_id, unit_object_id, 0, false)
+						else
+							network_transmit:send_rpc_server("rpc_add_buff", target_unit_object_id, buff_template_name_id, unit_object_id, 0, true)
+						end
+					end
+				end
+			end
+		end
+	end,
 	victor_bounty_hunter_ammo_fraction_gain_out_of_ammo = function (owner_unit, buff, params)
 		if not is_local(owner_unit) then
 			return
 		end
 
 		if ALIVE[owner_unit] then
+			local killing_blow = params[1]
+			local damage_source_name = killing_blow[DamageDataIndex.DAMAGE_SOURCE_NAME]
 			local killed_unit_breed_data = params[2]
 
-			if killed_unit_breed_data.elite then
+			if killed_unit_breed_data.elite or killed_unit_breed_data.special then
 				local buff_template = buff.template
 				local weapon_slot = "slot_ranged"
 				local inventory_extension = ScriptUnit.extension(owner_unit, "inventory_system")
@@ -3046,16 +3322,55 @@ ProcFunctions = {
 				local right_hand_ammo_extension = ScriptUnit.has_extension(right_unit_1p, "ammo_system")
 				local left_hand_ammo_extension = ScriptUnit.has_extension(left_unit_1p, "ammo_system")
 				local ammo_extension = right_hand_ammo_extension or left_hand_ammo_extension
-				local current_ammo = ammo_extension:remaining_ammo()
+				local ammo_in_reserve = ammo_extension:remaining_ammo()
 				local clip_ammo = ammo_extension:ammo_count()
 
-				if current_ammo < 1 and clip_ammo < 1 then
+				if ammo_in_reserve < 1 and clip_ammo < 1 then
 					local ammo_bonus_fraction = buff_template.ammo_bonus_fraction
 					local ammo_amount = math.max(math.round(ammo_extension:max_ammo() * ammo_bonus_fraction), 1)
 
 					if ammo_extension then
-						ammo_extension:add_ammo_to_reserve(ammo_amount)
+						local current_clip_size = ammo_extension:clip_size()
+						local ammo_to_add_to_clip = math.min(current_clip_size, ammo_amount)
+
+						ammo_extension._ammo_immediately_available = true
+
+						ammo_extension:add_ammo(ammo_to_add_to_clip)
+
+						ammo_extension._ammo_immediately_available = false
+
+						ammo_extension:add_ammo_to_reserve(math.max(ammo_amount - current_clip_size, 0))
 					end
+				end
+
+				local weapon_slot = "slot_melee"
+				local inventory_extension = ScriptUnit.extension(owner_unit, "inventory_system")
+				local slot_data = inventory_extension:get_slot_data(weapon_slot)
+
+				if not slot_data then
+					return
+				end
+
+				local item_data = slot_data.item_data
+
+				if damage_source_name ~= item_data.name then
+					return
+				end
+
+				local current_clip_size = ammo_extension:clip_size()
+
+				if ammo_in_reserve > 0 and clip_ammo < current_clip_size and ammo_extension then
+					local ammo_to_add_to_clip = math.min(current_clip_size, ammo_in_reserve)
+					local missing_ammo_in_clip = current_clip_size - clip_ammo
+					local ammo_to_transfer = math.min(missing_ammo_in_clip, ammo_to_add_to_clip)
+
+					ammo_extension._ammo_immediately_available = true
+
+					ammo_extension:add_ammo(ammo_to_transfer)
+
+					ammo_extension._ammo_immediately_available = false
+
+					ammo_extension:remove_ammo(ammo_to_transfer)
 				end
 			end
 		end
@@ -3447,6 +3762,36 @@ ProcFunctions = {
 			end
 		end
 	end,
+	shade_blur_dodge_buff = function (owner_unit, buff, params)
+		if ALIVE[owner_unit] then
+			local buff_extension = ScriptUnit.has_extension(owner_unit, "buff_system")
+			local buff_to_add = buff.template.buff_to_add
+			local buff_system = Managers.state.entity:system("buff_system")
+
+			if not buff_extension:has_buff_type("kerillian_shade_dodge_speed_blocker") then
+				buff_system:add_buff(owner_unit, buff_to_add, owner_unit, false)
+			end
+		end
+	end,
+	shade_blur_on_dodge_end = function (owner_unit, buff, params)
+		if ALIVE[owner_unit] then
+			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+			local buff_to_add = buff.template.blocker_buff
+
+			buff_extension:add_buff(buff_to_add)
+
+			if buff then
+				buff_extension:remove_buff(buff.id)
+			end
+		end
+	end,
+	remove_self = function (owner_unit, buff, params)
+		if ALIVE[owner_unit] then
+			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+
+			buff_extension:remove_buff(buff.id)
+		end
+	end,
 	maidenguard_reset_unharmed_buff = function (owner_unit, buff, params)
 		local attacker_unit = params[1]
 		local damage_amount = params[2]
@@ -3564,6 +3909,37 @@ ProcFunctions = {
 			end
 		end
 	end,
+	bardin_slayer_cleave_on_multi_hit = function (owner_unit, buff, params)
+		local buff_template = buff.template
+		local target_number = params[4]
+		local attack_type = params[2]
+		local buff_to_add = buff_template.buff_to_add
+		local buff_system = Managers.state.entity:system("buff_system")
+
+		if ALIVE[owner_unit] and target_number and target_number >= buff_template.targets and (attack_type == "light_attack" or attack_type == "heavy_attack") then
+			buff_system:add_buff(owner_unit, buff_to_add, owner_unit, false)
+		end
+	end,
+	bardin_slayer_add_ability_recast = function (unit, buff, params)
+		if ALIVE[unit] then
+			local buff_template = buff.template
+			local buff_name = buff_template.recast_buff_to_add
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+			local network_manager = Managers.state.network
+			local network_transmit = network_manager.network_transmit
+			local unit_object_id = network_manager:unit_game_object_id(unit)
+			local buff_template_name_id = NetworkLookup.buff_templates[buff_name]
+
+			if is_server() then
+				buff_extension:add_buff(buff_name, {
+					attacker_unit = unit,
+				})
+				network_transmit:send_rpc_clients("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, false)
+			else
+				network_transmit:send_rpc_server("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, true)
+			end
+		end
+	end,
 	reduce_activated_ability_cooldown = function (owner_unit, buff, params)
 		if ALIVE[owner_unit] then
 			local attack_type = params[2]
@@ -3604,7 +3980,7 @@ ProcFunctions = {
 						local template = buff.template
 						local cooldown = template.cooldown
 
-						career_extension:reduce_activated_ability_cooldown_percent(buff.multiplier, nil)
+						career_extension:reduce_activated_ability_cooldown_percent(buff.multiplier, nil, nil, true)
 
 						buff.cooldown = t + cooldown
 					end
@@ -3630,6 +4006,25 @@ ProcFunctions = {
 
 				buff.can_trigger = false
 			end
+		end
+	end,
+	markus_huntsman_reduce_activated_ability_cooldown_on_kill = function (owner_unit, buff, params)
+		if not ALIVE[owner_unit] then
+			return
+		end
+
+		local killing_blow_data = params[1]
+
+		if not killing_blow_data then
+			return
+		end
+
+		local attack_type = killing_blow_data[DamageDataIndex.ATTACK_TYPE]
+
+		if RangedAttackTypes[attack_type] and attack_type ~= "grenade" then
+			local career_extension = ScriptUnit.extension(owner_unit, "career_system")
+
+			career_extension:reduce_activated_ability_cooldown_percent(buff.multiplier, nil, nil, true)
 		end
 	end,
 	kerillian_waywatcher_reduce_activated_ability_cooldown = function (owner_unit, buff, params)
@@ -3719,7 +4114,7 @@ ProcFunctions = {
 				local career_extension = ScriptUnit.extension(owner_unit, "career_system")
 
 				buff_extension:add_buff(buff_to_add)
-				career_extension:reduce_activated_ability_cooldown_percent(buff.bonus)
+				career_extension:reduce_activated_ability_cooldown_percent(buff.bonus, nil, nil, true)
 			end
 		end
 	end,
@@ -3829,6 +4224,84 @@ ProcFunctions = {
 				if sub_buff_id then
 					buff_system:remove_server_controlled_buff(owner_unit, sub_buff_id)
 				end
+			end
+		end
+	end,
+	bardin_slayer_remove_buff_on_leap_finished_cooldown = function (owner_unit, buff, params)
+		local buff_system = Managers.state.entity:system("buff_system")
+		local buff_extension = ScriptUnit.has_extension(owner_unit, "buff_system")
+		local parent_buff_name = buff.template.parent_buff
+
+		if ALIVE[owner_unit] and Managers.player.is_server then
+			local parent_buff = buff_extension:get_non_stacking_buff(parent_buff_name)
+
+			if parent_buff then
+				local sub_buff_id = parent_buff.server_buff_id
+
+				if sub_buff_id then
+					buff_system:remove_server_controlled_buff(owner_unit, sub_buff_id)
+				end
+			end
+		end
+	end,
+	bardin_slayer_remove_ref_buff_stack = function (owner_unit, buff, params)
+		if ALIVE[owner_unit] then
+			local buff_template = buff.template
+			local buff_name = buff_template.buff_to_remove
+			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+			local buffs = buff_extension:get_stacking_buff(buff_name)
+
+			if buffs then
+				local num_stacks = #buffs
+
+				if num_stacks > 0 then
+					local buff_id = buffs[num_stacks].id
+
+					buff_extension:remove_buff(buff_id)
+				end
+			end
+		end
+	end,
+	sienna_unchained_ranged_charge_speed_increased_cost = function (owner_unit, buff, params, world, param_order)
+		if ALIVE[owner_unit] then
+			local target_number = params[param_order.target_number]
+
+			if target_number > 1 then
+				return
+			end
+
+			local buff_template = buff.template
+			local valid_attack_types = buff_template.valid_attack_types
+			local attack_type = params[param_order.attack_type]
+
+			if valid_attack_types and not valid_attack_types[attack_type] then
+				return
+			end
+
+			local client_side = buff_template.client_side
+			local buff_name = buff_template.buff_to_add
+			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+
+			if buff_extension:has_buff_type("sienna_unchained_ranged_charge_speed_checker") then
+				return
+			end
+
+			local network_manager = Managers.state.network
+			local network_transmit = network_manager.network_transmit
+			local unit_object_id = network_manager:unit_game_object_id(owner_unit)
+			local buff_template_name_id = NetworkLookup.buff_templates[buff_name]
+
+			if client_side then
+				buff_extension:add_buff(buff_name, {
+					attacker_unit = owner_unit,
+				})
+			elseif is_server() then
+				buff_extension:add_buff(buff_name, {
+					attacker_unit = owner_unit,
+				})
+				network_transmit:send_rpc_clients("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, false)
+			else
+				network_transmit:send_rpc_server("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, true)
 			end
 		end
 	end,
@@ -3958,6 +4431,40 @@ ProcFunctions = {
 
 		if cooldown_buff then
 			cooldown_buff.duration = 0
+		end
+	end,
+	victor_bountyhunter_reduce_passive_cooldown_on_melee_kill = function (owner_unit, buff, params)
+		if not ALIVE[owner_unit] then
+			return
+		end
+
+		local killing_blow_data = params[1]
+
+		if not killing_blow_data then
+			return
+		end
+
+		local attack_type = killing_blow_data[DamageDataIndex.ATTACK_TYPE]
+
+		if not attack_type or attack_type ~= "light_attack" and attack_type ~= "heavy_attack" then
+			return
+		end
+
+		local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+		local cooldown_buff = buff_extension:get_non_stacking_buff("victor_bountyhunter_passive_crit_cooldown")
+		local cooldown_value = buff.bonus
+		local talent_extension = ScriptUnit.extension(owner_unit, "talent_system")
+
+		if talent_extension:has_talent("victor_bountyhunter_passive_reduced_cooldown", "witch_hunter", true) then
+			return
+		end
+
+		if talent_extension:has_talent("victor_bountyhunter_reset_passive_on_kill", "witch_hunter", true) then
+			return
+		end
+
+		if cooldown_buff then
+			cooldown_buff.start_time = cooldown_buff.start_time - cooldown_value
 		end
 	end,
 	on_kill_add_remove = function (owner_unit, buff, params)
@@ -5270,9 +5777,9 @@ BuffTemplates = {
 				damage_profile = "bleed",
 				duration = 2,
 				hit_zone = "neck",
-				max_stacks = 1,
+				max_stacks = 2,
 				name = "weapon bleed dot dagger",
-				refresh_durations = true,
+				refresh_durations = false,
 				time_between_dot_damages = 0.75,
 				update_func = "apply_dot_damage",
 				update_start_delay = 0.75,
@@ -5636,6 +6143,24 @@ BuffTemplates = {
 				time_between_dot_damages = 2,
 				update_func = "apply_dot_damage",
 				update_start_delay = 1,
+				perks = {
+					buff_perks.burning,
+				},
+			},
+		},
+	},
+	burning_dot_unchained_burning_enemies_explosion = {
+		buffs = {
+			{
+				apply_buff_func = "start_dot_damage",
+				damage_profile = "sienna_unchained_burning_enemies_explosion_dot_damage",
+				damage_type = "burninating",
+				duration = 4,
+				max_stacks = 3,
+				name = "burning_dot_unchained_burning_enemies_explosion",
+				time_between_dot_damages = 1,
+				update_func = "apply_dot_damage",
+				update_start_delay = 3.5,
 				perks = {
 					buff_perks.burning,
 				},
@@ -6283,7 +6808,7 @@ BuffTemplates = {
 		buffs = {
 			{
 				duration = 8,
-				icon = "icon_wpn_emp_mace_04_t3",
+				icon = "icons_placeholder",
 				max_stacks = 1,
 				name = "armor penetration",
 				refresh_durations = true,

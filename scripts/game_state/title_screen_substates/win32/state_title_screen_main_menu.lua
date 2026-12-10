@@ -11,6 +11,7 @@ StateTitleScreenMainMenu.on_enter = function (self, params)
 	self._viewport = params.viewport
 	self._title_start_ui = params.ui
 	self._auto_start = params.auto_start
+	params.auto_start = nil
 
 	if script_data.honduras_demo then
 		Wwise.set_state("menu_mute_ingame_sounds", "false")
@@ -20,6 +21,7 @@ StateTitleScreenMainMenu.on_enter = function (self, params)
 	self:_init_menu_views()
 	self:_setup_menu_options()
 	self.parent:show_menu(true)
+	self._title_start_ui:disable_input(false)
 	Managers.transition:hide_loading_icon()
 end
 
@@ -199,7 +201,37 @@ end
 StateTitleScreenMainMenu._handle_popup_result = function (self, result)
 	if result == "end_game" then
 		self:_initiate_quit_game()
+	elseif result == "confirm_update_offline_data" then
+		self._input_disabled = true
+
+		self._title_start_ui:disable_input(true)
+		Managers.transition:show_loading_icon(false)
+		print("[StateTitleScreenMainMenu] Updating offline data...")
+		PlayfabBackendSaveDataUtils.update_offline_data(callback(self, "cb_offline_data_updated"))
 	end
+end
+
+StateTitleScreenMainMenu._request_update_offline_data = function (self)
+	self._popup_id = Managers.popup:queue_popup(Localize("popup_update_offline_data"), Localize("popup_update_offline_data_header"), "confirm_update_offline_data", Localize("popup_choice_yes"), "cancel_update_offline_data", Localize("popup_choice_no"))
+end
+
+StateTitleScreenMainMenu.cb_offline_data_updated = function (self, success)
+	if success then
+		print("[StateTitleScreenMainMenu] Offline data update SUCCESS")
+		Managers.backend:reset()
+
+		self._new_state = StateTitleScreenInitNetwork
+
+		return
+	end
+
+	print("[StateTitleScreenMainMenu] Offline data update ERROR")
+
+	self._input_disabled = false
+
+	self._title_start_ui:disable_input(false)
+	Managers.transition:hide_loading_icon()
+	self:_setup_menu_options()
 end
 
 StateTitleScreenMainMenu._close_menu = function (self)

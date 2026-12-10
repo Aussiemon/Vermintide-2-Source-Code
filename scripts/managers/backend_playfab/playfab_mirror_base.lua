@@ -526,6 +526,8 @@ PlayFabMirrorBase._handle_owned_dlcs_data = function (self)
 
 	if IS_CONSOLE then
 		self._claimed_console_dlc_rewards = self:_parse_claimed_console_dlc_rewards()
+	elseif GameSettingsDevelopment.use_offline_backend then
+		self._claimed_console_dlc_rewards = self:_parse_claimed_console_dlc_rewards()
 	end
 
 	self:update_filtered_dlc_data()
@@ -552,6 +554,7 @@ PlayFabMirrorBase._sync_unseen_rewards = function (self, new_rewards)
 		return
 	end
 
+	local save = false
 	local unseen_rewards = {}
 
 	for i = 1, #new_rewards do
@@ -620,12 +623,20 @@ PlayFabMirrorBase._sync_unseen_rewards = function (self, new_rewards)
 						unseen_rewards[#unseen_rewards + 1] = reward
 					end
 
+					save = true
+
+					local skip_autosave = true
+
 					ItemHelper.mark_backend_id_as_new(backend_id, {
 						data = data,
-					})
+					}, skip_autosave)
 				end
 			end
 		end
+	end
+
+	if save then
+		Managers.save:auto_save(SaveFileName, SaveData, nil)
 	end
 
 	self:_apply_unseen_rewards(unseen_rewards)
@@ -1880,7 +1891,7 @@ PlayFabMirrorBase._commit_status = function (self)
 	if commit_data.status == "commit_error" then
 		return "commit_error"
 	elseif commit_data.num_updates == commit_data.updates_to_make and not commit_data.wait_for_stats and not commit_data.wait_for_weave_user_data and not commit_data.wait_for_keep_decorations and not commit_data.wait_for_user_data and not commit_data.wait_for_read_only_data and not commit_data.wait_for_win_tracks_data and not commit_data.wait_for_gotwf_data and not commit_data.wait_for_weapon_pose_skin_data then
-		if not Managers.account:offline_mode() and IS_CONSOLE then
+		if not Managers.account:offline_mode() then
 			PlayfabBackendSaveDataUtils.store_online_data(self)
 		end
 
@@ -3695,42 +3706,55 @@ PlayFabMirrorBase.handle_new_dlcs = function (self, new_dlcs)
 	end
 end
 
-PlayFabMirrorBase._snippet_clear_inventory = function (self)
-	local function clear_inventory_cb(result)
-		local broken_slots = {
-			slot_frame = true,
-			slot_hat = true,
-			slot_melee = true,
-			slot_necklace = true,
-			slot_ranged = true,
-			slot_ring = true,
-			slot_skin = true,
-			slot_trinket_1 = true,
-		}
-		local careers = PROFILES_BY_CAREER_NAMES
-		local broken_heroes = {}
+PlayFabMirrorBase.snippet_clear_inventory = function (self, slot_types, external_cb)
+	local inventory_items = self._inventory_items or {}
+	local keep_item_ids = {}
 
-		for name, data in pairs(careers) do
-			if data.affiliation == "heroes" then
-				broken_heroes[name] = broken_slots
+	for _, value in pairs(self._read_only_data) do
+		if type(value) == "string" then
+			for token in string.gmatch(value, "\"([^\"]+)\"") do
+				if inventory_items[token] then
+					keep_item_ids[token] = true
+				end
 			end
 		end
-
-		self:_fix_career_data(broken_heroes, "adventure")
 	end
 
-	self._request_queue[#self._request_queue + 1] = {
-		eac_check = false,
-		func = "devClearInventory",
-		args = {
-			exclude_types = {},
-		},
-		success_cb = clear_inventory_cb,
-	}
-end
+	for backend_id, item in pairs(inventory_items) do
+		if item.CustomData and item.CustomData.rewarded_from then
+			keep_item_ids[backend_id] = true
+		end
+	end
 
-PlayFabMirrorBase.snippet_clear_inventory = function (self)
-	self:_snippet_clear_inventory()
+	local function clear_inventory_cb(result)
+		local function_result = result.FunctionResult
+		local revoked_items = function_result and function_result.revoked_items or {}
+
+		for i = 1, #revoked_items do
+			local backend_id = revoked_items[i].ItemInstanceId
+
+			if ItemHelper.is_new_backend_id(backend_id) then
+				ItemHelper.unmark_backend_id_as_new(backend_id, true)
+			end
+
+			self:remove_item(backend_id)
+		end
+
+		if external_cb then
+			external_cb(#revoked_items)
+		end
+	end
+
+	local request = {
+		FunctionName = "devClearInventory",
+		FunctionParameter = {
+			include_types = slot_types,
+			exclude_types = not slot_types and {} or nil,
+			keep_item_ids = keep_item_ids,
+		},
+	}
+
+	self._request_queue:enqueue(request, clear_inventory_cb, false)
 end
 
 PlayFabMirrorBase.set_twitch_app_access_token = function (self, access_token)

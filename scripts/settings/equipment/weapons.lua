@@ -207,6 +207,7 @@ DotTypeLookup = DotTypeLookup or {
 	burning_dot_3tick = "burning_dot",
 	burning_dot_fire_grenade = "burning_dot",
 	burning_dot_scythe_special = "burning_dot",
+	burning_dot_unchained_burning_enemies_explosion = "burning_dot",
 	burning_dot_unchained_push = "burning_dot",
 	burning_flamethrower_dot = "burning_dot",
 	chaos_zombie_explosion = "poison_dot",

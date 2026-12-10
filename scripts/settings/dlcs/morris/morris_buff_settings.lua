@@ -2661,7 +2661,7 @@ dlc_settings.proc_functions = {
 				if career_extension then
 					local multiplier = buff.template.value
 
-					career_extension:reduce_activated_ability_cooldown_percent(multiplier)
+					career_extension:reduce_activated_ability_cooldown_percent(multiplier, nil, nil, true)
 				end
 			end
 		end
@@ -2673,7 +2673,7 @@ dlc_settings.proc_functions = {
 			if career_extension then
 				local multiplier = buff.template.percent_restored
 
-				career_extension:reduce_activated_ability_cooldown_percent(multiplier)
+				career_extension:reduce_activated_ability_cooldown_percent(multiplier, nil, nil, true)
 			end
 		end
 	end,
@@ -3471,7 +3471,7 @@ dlc_settings.proc_functions = {
 					local go_id = Managers.state.unit_storage:go_id(unit)
 
 					if go_id then
-						Managers.state.network.network_transmit:send_rpc_server("rpc_server_reduce_activated_ability_cooldown_percent", go_id, amount, ability_id, true)
+						Managers.state.network.network_transmit:send_rpc_server("rpc_server_reduce_activated_ability_cooldown_percent", go_id, amount, ability_id, true, true)
 					end
 				end
 			end
@@ -3813,7 +3813,7 @@ dlc_settings.proc_functions = {
 		if ALIVE[owner_unit] then
 			local career_extension = ScriptUnit.extension(owner_unit, "career_system")
 
-			career_extension:reduce_activated_ability_cooldown(buff.bonus)
+			career_extension:reduce_activated_ability_cooldown(buff.bonus, nil, nil, true)
 		end
 	end,
 	shield_splinters_explosion = function (owner_unit, buff, params)

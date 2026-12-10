@@ -674,7 +674,7 @@ local damage_templates = {
 				attack = 0.125,
 				impact = 0.05,
 			},
-			range_modifier_settings = engineer_ability_shot_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.engineer_ability_shot_dropoff_ranges,
 		},
 	},
 	engineer_ability_shot_armor_pierce_vs = {
@@ -753,7 +753,7 @@ local damage_templates = {
 				attack = 0.36,
 				impact = 0.25,
 			},
-			range_modifier_settings = engineer_ability_shot_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.engineer_ability_shot_dropoff_ranges,
 		},
 	},
 	shot_sniper_ability_vs = {
@@ -810,7 +810,7 @@ local damage_templates = {
 				attack = 2,
 				impact = 2,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	shot_shotgun_ability_vs = {
@@ -889,7 +889,7 @@ local damage_templates = {
 				attack = 0.25,
 				impact = 0.25,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	victor_priest_nuke_dot_vs = {
@@ -1393,7 +1393,7 @@ local damage_templates = {
 				attack = 0.5,
 				impact = 0.5,
 			},
-			range_modifier_settings = shotgun_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.shotgun_dropoff_ranges,
 		},
 	},
 	dr_deus_01_vs = {
@@ -1471,7 +1471,7 @@ local damage_templates = {
 				attack = 0.6,
 				impact = 0.3,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	dr_deus_01_explosion_vs = {
@@ -1607,10 +1607,7 @@ local damage_templates = {
 				attack = 0.6875,
 				impact = 0.4,
 			},
-			range_modifier_settings = {
-				dropoff_end = 30,
-				dropoff_start = 15,
-			},
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	staff_fireball_vs = {
@@ -1732,7 +1729,7 @@ local damage_templates = {
 				attack = 0.025,
 				impact = 0.05,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	beam_initial_vs = {
@@ -1810,7 +1807,7 @@ local damage_templates = {
 				attack = 0.025,
 				impact = 0.05,
 			},
-			range_modifier_settings = carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	blast_vs = {
@@ -1871,7 +1868,7 @@ local damage_templates = {
 				attack = 0.05,
 				impact = 0.15,
 			},
-			range_modifier_settings = carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	beam_shot_vs = {
@@ -1950,7 +1947,7 @@ local damage_templates = {
 				attack = 0.5,
 				impact = 0.2,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	flamethrower_spray_vs = {
@@ -2009,7 +2006,7 @@ local damage_templates = {
 				attack = 0.1,
 				impact = 0.25,
 			},
-			range_modifier_settings = flamethrower_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.flamethrower_dropoff_ranges,
 		},
 	},
 	flamethrower_vs = {
@@ -2070,7 +2067,7 @@ local damage_templates = {
 				attack = 0.05,
 				impact = 0.05,
 			},
-			range_modifier_settings = flamethrower_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.flamethrower_dropoff_ranges,
 		},
 	},
 	flamethrower_initial_vs = {
@@ -2131,7 +2128,7 @@ local damage_templates = {
 				attack = 0.075,
 				impact = 0.1,
 			},
-			range_modifier_settings = flamethrower_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.flamethrower_dropoff_ranges,
 		},
 	},
 	geiser_vs = {
@@ -2271,7 +2268,7 @@ local damage_templates = {
 				attack = 0.3,
 				impact = 0.25,
 			},
-			range_modifier_settings = shotgun_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.shotgun_dropoff_ranges,
 		},
 	},
 	fire_spark_vs = {
@@ -2348,7 +2345,7 @@ local damage_templates = {
 				attack = 0.05,
 				impact = 0.05,
 			},
-			range_modifier_settings = machinegun_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.machinegun_dropoff_ranges,
 		},
 	},
 	thorn_sister_poison_vs = {
@@ -2540,7 +2537,7 @@ local damage_templates = {
 				attack = 0.01,
 				impact = 0.05,
 			},
-			range_modifier_settings = carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	soul_rip_vs = {
@@ -2621,7 +2618,7 @@ local damage_templates = {
 				attack = 1,
 				impact = 0.5,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 }

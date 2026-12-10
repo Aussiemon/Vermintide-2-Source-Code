@@ -103,11 +103,12 @@ FatigueUI.start_fade_out = function (self)
 		local shield = shields[i]
 		local style = shield.style
 		local from = style.color[1]
+		local from_glow = style.texture_glow_id.color[1]
 		local to = 0
 
 		UIWidget.stop_animations(shield)
 		UIWidget.animate(shield, UIAnimation.init(UIAnimation.function_by_time, style.color, 1, from, to, 0.2, math.easeInCubic))
-		UIWidget.animate(shield, UIAnimation.init(UIAnimation.function_by_time, style.texture_glow_id.color, 1, from, to, 0.2, math.easeInCubic))
+		UIWidget.animate(shield, UIAnimation.init(UIAnimation.function_by_time, style.texture_glow_id.color, 1, from_glow, to, 0.2, math.easeInCubic))
 	end
 end
 
@@ -156,15 +157,65 @@ FatigueUI.update = function (self, dt)
 	for i = 1, active_shields do
 		local shield = shields[i]
 		local style = shield.style
+		local timed_block_hud_color = Application.user_setting("timed_block_hud_style")
+		local glow_color = {
+			255,
+			255,
+			196,
+			0,
+		}
 
-		if status_extension.has_bonus_fatigue_active then
-			shield.content.show_glow = false
+		if timed_block_hud_color == "silver" then
+			glow_color = {
+				255,
+				255,
+				255,
+				255,
+			}
+		end
+
+		if timed_block_hud_color == "blue" then
+			glow_color = {
+				255,
+				97,
+				205,
+				255,
+			}
+		end
+
+		local buff_extension = ScriptUnit.extension(player_unit, "buff_system")
+		local timed_block_hud_preference = Application.user_setting("timed_block_hud_preference")
+
+		if timed_block_hud_preference == "has" then
+			local has_on_timed_block = buff_extension:has_proc_listeners("on_timed_block")
+
+			FatigueUI:timed_block_color(status_extension, has_on_timed_block, shield, glow_color)
+		elseif timed_block_hud_preference == "always" then
+			FatigueUI:timed_block_color(status_extension, true, shield, glow_color)
 		else
-			shield.content.show_glow = false
+			FatigueUI:timed_block_color(status_extension, false, shield, glow_color)
 		end
 	end
 
 	self:draw(dt)
+end
+
+FatigueUI.timed_block_color = function (self, status_extension, has_on_timed_block, shield, glow_color)
+	local style = shield.style
+
+	if status_extension:is_blocking() and status_extension:is_timed_block() and has_on_timed_block and FatigueUI:check_active(status_extension) then
+		Debug.text("timedblock_ui")
+
+		style.texture_glow_id.color[1] = 255
+		style.texture_glow_id.color[2] = glow_color[2]
+		style.texture_glow_id.color[3] = glow_color[3]
+		style.texture_glow_id.color[4] = glow_color[4]
+		shield.content.show_glow = true
+	elseif style.texture_glow_id.color[1] > 0 then
+		style.texture_glow_id.color[1] = math.max(style.texture_glow_id.color[1] - 15, 0)
+	elseif style.texture_glow_id.color[1] == 0 then
+		shield.content.show_glow = false
+	end
 end
 
 FatigueUI.check_active = function (self, status_extension)

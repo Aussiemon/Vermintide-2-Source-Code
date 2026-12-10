@@ -53,9 +53,9 @@ ActionChargedProjectileUtility.fire_charged_projectile = function (projectile_co
 		if action_data.scale_overcharge then
 			local charge_level = projectile_context.charge_level
 
-			overcharge_extension:add_charge(overcharge_amount, charge_level)
+			overcharge_extension:add_charge(overcharge_amount, charge_level, overcharge_type)
 		else
-			overcharge_extension:add_charge(overcharge_amount)
+			overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 		end
 	end
 

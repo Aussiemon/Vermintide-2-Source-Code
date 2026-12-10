@@ -220,7 +220,7 @@ CareerAbilityWEShadeDash._run_ability = function (self)
 
 		local unit_id = network_manager:unit_game_object_id(owner_unit)
 
-		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 
 	status_extension.do_lunge = {

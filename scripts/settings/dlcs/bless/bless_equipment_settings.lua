@@ -24,32 +24,32 @@ settings.default_items = {
 	wh_1h_hammer = {
 		description = "description_default_wh_1h_hammer",
 		display_name = "wh_1h_hammer_blacksmith_name",
-		inventory_icon = "icon_wpn_wh_1h_hammer_01",
+		inventory_icon = "icon_wh_1h_hammer_skin_01",
 	},
 	wh_2h_hammer = {
 		description = "description_default_wh_2h_hammer",
 		display_name = "wh_2h_hammer_blacksmith_name",
-		inventory_icon = "icon_wpn_wh_2h_hammer_01",
+		inventory_icon = "icon_wh_2h_hammer_skin_01",
 	},
 	wh_hammer_shield = {
 		description = "description_default_wh_hammer_shield",
 		display_name = "wh_hammer_shield_blacksmith_name",
-		inventory_icon = "icon_wpn_wh_shield_01_t1",
+		inventory_icon = "icon_wh_hammer_shield_skin_01",
 	},
 	wh_dual_hammer = {
 		description = "description_default_wh_dual_hammer",
 		display_name = "wh_dual_hammer_blacksmith_name",
-		inventory_icon = "icon_wpn_wh_dual_hammer_skin_01_t1",
+		inventory_icon = "icon_wh_dual_hammer_skin_01",
 	},
 	wh_hammer_book = {
 		description = "description_default_wh_hammer_book",
 		display_name = "wh_hammer_book_blacksmith_name",
-		inventory_icon = "icon_wpn_wh_hammer_book_skin_01_t1",
+		inventory_icon = "icon_wh_hammer_book_skin_01",
 	},
 	wh_flail_shield = {
 		description = "description_default_wh_flail_shield",
 		display_name = "wh_flail_shield_blacksmith_name",
-		inventory_icon = "icon_wpn_wh_flail_shield_skin_01_t1",
+		inventory_icon = "icon_wh_flail_shield_skin_01",
 	},
 }
 settings.damage_profile_template_files_names = {

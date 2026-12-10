@@ -5,6 +5,10 @@ require("scripts/settings/player_data")
 local steam = rawget(_G, "Steam")
 local branch_name = steam and steam.branch_name and steam.branch_name()
 
+if GameSettingsDevelopment.backend_settings.allow_local then
+	require("scripts/helpers/playfab_backend_save_data_utils")
+end
+
 if branch_name and branch_name ~= "public" then
 	SaveFileName = "save_data_" .. tostring(branch_name)
 else
@@ -68,6 +72,10 @@ function populate_save_data(save_data)
 	id = (script_data.use_local_backend or not rawget(_G, "Steam")) and "local_save" or Steam.user_id()
 
 	populate_player_data_from_save(SaveData, id, version_match)
+
+	if GameSettingsDevelopment.backend_settings.allow_local then
+		PlayfabBackendSaveDataUtils.populate_save_data(SaveData, id)
+	end
 
 	SaveData.save_loaded = true
 end

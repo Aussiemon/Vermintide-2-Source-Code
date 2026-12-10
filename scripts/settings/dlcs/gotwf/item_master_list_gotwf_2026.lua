@@ -1,6 +1,8 @@
 ﻿-- chunkname: @scripts/settings/dlcs/gotwf/item_master_list_gotwf_2026.lua
 
 ItemMasterList.dr_1h_throwing_axes_skin_01_runed_05 = {
+	description = "dr_1h_throwing_axes_skin_01_runed_05_description",
+	display_name = "dr_1h_throwing_axes_skin_01_runed_05_name",
 	hud_icon = "weapon_generic_icon_falken",
 	information_text = "information_weapon_skin",
 	is_ammo_weapon = true,
@@ -16,6 +18,8 @@ ItemMasterList.dr_1h_throwing_axes_skin_01_runed_05 = {
 	},
 }
 ItemMasterList.we_1h_spears_shield_skin_01_runed_05 = {
+	description = "we_1h_spears_shield_skin_01_runed_05_description",
+	display_name = "we_1h_spears_shield_skin_01_runed_05_name",
 	hud_icon = "weapon_generic_icon_falken",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -29,6 +33,8 @@ ItemMasterList.we_1h_spears_shield_skin_01_runed_05 = {
 	},
 }
 ItemMasterList.es_sword_shield_breton_skin_03_runed_05 = {
+	description = "es_sword_shield_breton_skin_03_runed_05_description",
+	display_name = "es_sword_shield_breton_skin_03_runed_05_name",
 	hud_icon = "weapon_generic_icon_staff_3",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -42,6 +48,8 @@ ItemMasterList.es_sword_shield_breton_skin_03_runed_05 = {
 	},
 }
 ItemMasterList.wh_flail_shield_skin_02_runed_05 = {
+	description = "wh_flail_shield_skin_02_runed_05_description",
+	display_name = "wh_flail_shield_skin_02_runed_05_name",
 	hud_icon = "weapon_generic_icon_hammer2h",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -55,6 +63,8 @@ ItemMasterList.wh_flail_shield_skin_02_runed_05 = {
 	},
 }
 ItemMasterList.bw_1h_flail_flaming_skin_01_runed_05 = {
+	description = "bw_1h_flail_flaming_skin_01_runed_05_description",
+	display_name = "bw_1h_flail_flaming_skin_01_runed_05_name",
 	hud_icon = "weapon_generic_icon_falken",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -70,6 +80,8 @@ ItemMasterList.bw_1h_flail_flaming_skin_01_runed_05 = {
 	},
 }
 ItemMasterList.dw_2h_axe_skin_06_runed_05 = {
+	description = "dw_2h_axe_skin_06_runed_05_description",
+	display_name = "dw_2h_axe_skin_06_runed_05_name",
 	hud_icon = "weapon_generic_icon_staff_3",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -84,6 +96,8 @@ ItemMasterList.dw_2h_axe_skin_06_runed_05 = {
 	},
 }
 ItemMasterList.we_hagbane_skin_04_runed_05 = {
+	description = "we_hagbane_skin_04_runed_05_description",
+	display_name = "we_hagbane_skin_04_runed_05_name",
 	hud_icon = "weapon_generic_icon_staff_3",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -98,6 +112,8 @@ ItemMasterList.we_hagbane_skin_04_runed_05 = {
 	},
 }
 ItemMasterList.es_1h_mace_shield_skin_03_runed_05 = {
+	description = "es_1h_mace_shield_skin_03_runed_05_description",
+	display_name = "es_1h_mace_shield_skin_03_runed_05_name",
 	hud_icon = "weapon_generic_icon_staff_3",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -112,6 +128,8 @@ ItemMasterList.es_1h_mace_shield_skin_03_runed_05 = {
 	},
 }
 ItemMasterList.wh_repeating_crossbow_skin_03_runed_05 = {
+	description = "wh_repeating_crossbow_skin_03_runed_05_description",
+	display_name = "wh_repeating_crossbow_skin_03_runed_05_name",
 	hud_icon = "weapon_generic_icon_fencing_sword",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",
@@ -126,6 +144,8 @@ ItemMasterList.wh_repeating_crossbow_skin_03_runed_05 = {
 	},
 }
 ItemMasterList.bw_spear_staff_skin_02_runed_05 = {
+	description = "bw_spear_staff_skin_02_runed_05_description",
+	display_name = "bw_spear_staff_skin_02_runed_05_name",
 	hud_icon = "weapon_generic_icon_staff_3",
 	information_text = "information_weapon_skin",
 	item_type = "weapon_skin",

@@ -19,27 +19,27 @@ settings.default_items = {
 	bw_1h_flail_flaming = {
 		description = "description_default_witch_hunter_wh_1h_falchions",
 		display_name = "bw_1h_flail_flaming_blacksmith_name",
-		inventory_icon = "icon_brw_flaming_flail_01",
+		inventory_icon = "icon_bw_1h_flail_flaming_skin_01",
 	},
 	dr_1h_throwing_axes = {
 		description = "description_default_witch_hunter_wh_1h_falchions",
 		display_name = "dr_1h_throwing_axes_blacksmith_name",
-		inventory_icon = "icon_dw_thrown_axe_01_t1",
+		inventory_icon = "icon_dr_1h_throwing_axes_skin_01",
 	},
 	es_2h_heavy_spear = {
 		description = "description_default_witch_hunter_wh_1h_falchions",
 		display_name = "es_2h_heavy_spear_blacksmith_name",
-		inventory_icon = "icon_emp_boar_spear_01",
+		inventory_icon = "icon_es_2h_heavy_spear_skin_01",
 	},
 	we_1h_spears_shield = {
 		description = "description_default_witch_hunter_wh_1h_falchions",
 		display_name = "we_1h_spears_shield_blacksmith_name",
-		inventory_icon = "icon_we_spear_01_icon_we_shield_01",
+		inventory_icon = "icon_we_1h_spears_shield_skin_01",
 	},
 	wh_2h_billhook = {
 		description = "description_default_witch_hunter_wh_1h_falchions",
 		display_name = "wh_2h_billhook_blacksmith_name",
-		inventory_icon = "icon_wh_billhook_01",
+		inventory_icon = "icon_wh_2h_billhook_skin_01",
 	},
 }
 settings.inventory_package_list = {

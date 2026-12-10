@@ -66,6 +66,7 @@ ActionAim.client_owner_start_action = function (self, new_action, t)
 	self.charge_ready_sound_event = self.current_action.charge_ready_sound_event
 
 	self:_start_charge_sound()
+	self.buff_extension:trigger_procs("on_charge_started")
 end
 
 ActionAim._start_charge_sound = function (self)

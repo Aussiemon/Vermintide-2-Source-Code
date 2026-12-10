@@ -106,7 +106,7 @@ PlayerCharacterStateLunging.on_enter = function (self, unit, input, dt, context,
 		local network_manager = Managers.state.network
 		local unit_id = network_manager:unit_game_object_id(unit)
 
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 
 	if lunge_data.noclip then
@@ -152,7 +152,7 @@ PlayerCharacterStateLunging.on_exit = function (self, unit, input, dt, context, 
 		local network_manager = Managers.state.network
 		local unit_id = network_manager:unit_game_object_id(unit)
 
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 	end
 
 	if data.noclip then
@@ -168,6 +168,13 @@ PlayerCharacterStateLunging.on_exit = function (self, unit, input, dt, context, 
 	self._stop = true
 
 	self.first_person_extension:enable_rig_movement()
+
+	local buff_extension = ScriptUnit.extension(unit, "buff_system")
+	local grace_buff = buff_extension:get_buff_type("kerillian_maidenguard_activated_ability_untargetability")
+
+	if grace_buff then
+		buff_extension:remove_buff(grace_buff.id)
+	end
 end
 
 PlayerCharacterStateLunging.update = function (self, unit, input, dt, context, t)

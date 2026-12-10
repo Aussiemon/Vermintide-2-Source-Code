@@ -64,6 +64,7 @@ settings.mechanism_settings = {
 			"bell_pvp",
 			"farmlands_pvp",
 			"forest_ambush_pvp",
+			"dwarf_exterior_pvp",
 		},
 		party_data = {
 			heroes = {

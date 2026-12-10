@@ -11,14 +11,12 @@ local buff_tweak_data = {
 	bardin_ironbreaker_ability_cooldown_on_damage_taken = {
 		bonus = 0.5,
 	},
-	bardin_ironbreaker_passive_increased_defence = {
-		multiplier = -0.3,
-	},
-	bardin_ironbreaker_passive_increased_stamina = {
-		bonus = 2,
-	},
-	bardin_ironbreaker_passive_reduced_stun_duration = {
-		multiplier = 0.5,
+	bardin_ironbreaker_activated_ability = {
+		attack_intensity_decay_multiplier = 1,
+		duration = 10,
+		multiplier_block_cost = -1,
+		multiplier_damage_taken = -0.5,
+		range = 10,
 	},
 	bardin_ironbreaker_gromril_delay = {
 		duration = 20,
@@ -39,12 +37,14 @@ local buff_tweak_data = {
 	bardin_ironbreaker_gromril_antistun = {
 		multiplier = -0.5,
 	},
-	bardin_ironbreaker_activated_ability = {
-		attack_intensity_decay_multiplier = 1,
-		duration = 10,
-		multiplier_block_cost = -1,
-		multiplier_damage_taken = -0.5,
-		range = 10,
+	bardin_ironbreaker_passive_increased_defence = {
+		multiplier = -0.3,
+	},
+	bardin_ironbreaker_passive_increased_stamina = {
+		bonus = 2,
+	},
+	bardin_ironbreaker_passive_reduced_stun_duration = {
+		multiplier = 0.5,
 	},
 	bardin_ironbreaker_vanguard = {},
 	bardin_ironbreaker_bloodlust = {},
@@ -137,6 +137,10 @@ local buff_tweak_data = {
 	bardin_slayer_ability_cooldown_on_damage_taken = {
 		bonus = 0.1,
 	},
+	bardin_slayer_activated_ability = {
+		duration = 10,
+		multiplier = 0.3,
+	},
 	bardin_slayer_passive_stacking_damage_buff = {
 		duration = 2,
 		max_stacks = 3,
@@ -144,10 +148,6 @@ local buff_tweak_data = {
 	},
 	bardin_slayer_passive_attack_speed = {
 		multiplier = 0.075,
-	},
-	bardin_slayer_activated_ability = {
-		duration = 10,
-		multiplier = 0.3,
 	},
 	bardin_slayer_reaper = {},
 	bardin_slayer_bloodlust = {},
@@ -160,6 +160,16 @@ local buff_tweak_data = {
 	},
 	bardin_slayer_power_on_double_two_handed_weapons_buff = {
 		multiplier = 0.15,
+	},
+	bardin_slayer_cleave_on_multi_hit = {
+		targets = 3,
+	},
+	bardin_slayer_cleave_on_multi_hit_buff = {
+		duration = 5,
+		multiplier = 0.5,
+	},
+	bardin_slayer_crit_on_cast = {
+		display_value = 2,
 	},
 	bardin_slayer_passive_cooldown_reduction_on_max_stacks = {
 		multiplier = 2,
@@ -182,8 +192,15 @@ local buff_tweak_data = {
 		duration = 5,
 		multiplier = -0.4,
 	},
-	bardin_slayer_activated_ability_movement = {
-		multiplier = 1.25,
+	bardin_slayer_dodge_range = {
+		display_value = 0.2,
+		multiplier = 1.2,
+	},
+	bardin_slayer_dodge_speed = {
+		multiplier = 1.2,
+	},
+	bardin_slayer_activated_ability_impact_damage = {
+		display_multiplier = 1,
 	},
 	bardin_slayer_activated_ability_leap_range = {
 		display_multiplier = 0.5,
@@ -191,14 +208,20 @@ local buff_tweak_data = {
 	bardin_slayer_activated_ability_leap_damage_buff = {
 		multiplier = 1.5,
 	},
-	bardin_slayer_activated_ability_impact_damage = {
-		display_multiplier = 1,
+	bardin_slayer_activated_ability_leap_double = {
+		duration = 5,
+	},
+	bardin_slayer_activated_ability_movement = {
+		multiplier = 1.25,
 	},
 	bardin_ranger_ability_cooldown_on_hit = {
 		bonus = 0.3,
 	},
 	bardin_ranger_ability_cooldown_on_damage_taken = {
 		bonus = 0.3,
+	},
+	bardin_ranger_activated_ability = {
+		duration = CareerConstants.dr_ranger.ability_duration,
 	},
 	bardin_ranger_passive = {
 		drop_chance = 1,
@@ -224,9 +247,6 @@ local buff_tweak_data = {
 	bardin_ranger_passive_increased_ammunition = {
 		multiplier = 0.5,
 	},
-	bardin_ranger_activated_ability = {
-		duration = CareerConstants.dr_ranger.ability_duration,
-	},
 	bardin_ranger_vanguard = {},
 	bardin_ranger_reaper = {},
 	bardin_ranger_conqueror = {},
@@ -238,9 +258,6 @@ local buff_tweak_data = {
 	},
 	bardin_ranger_attack_speed = {
 		multiplier = 0.05,
-	},
-	bardin_ranger_smoke_attack_buff = {
-		multiplier = 0.08,
 	},
 	bardin_ranger_passive_improved_ammo = {
 		multiplier = 0.3,
@@ -265,6 +282,9 @@ local buff_tweak_data = {
 	},
 	bardin_ranger_smoke_attack = {
 		duration = CareerConstants.dr_ranger.ability_duration,
+	},
+	bardin_ranger_smoke_attack_buff = {
+		multiplier = 0.08,
 	},
 	bardin_ranger_smoke_heal = {
 		duration = CareerConstants.dr_ranger.ability_duration,
@@ -749,7 +769,7 @@ TalentBuffTemplates.dwarf_ranger = {
 		buffs = {
 			{
 				buff_func = "add_bardin_slayer_passive_buff",
-				event = "on_hit",
+				event = "on_melee_hit",
 				max_stacks = buff_tweak_data.bardin_slayer_passive_stacking_damage_buff.max_stacks,
 			},
 		},
@@ -818,13 +838,6 @@ TalentBuffTemplates.dwarf_ranger = {
 			},
 		},
 	},
-	bardin_slayer_crit_chance = {
-		buffs = {
-			{
-				stat_buff = "critical_strike_chance",
-			},
-		},
-	},
 	bardin_slayer_power_on_double_two_handed_weapons = {
 		buffs = {
 			{
@@ -861,6 +874,47 @@ TalentBuffTemplates.dwarf_ranger = {
 			},
 		},
 	},
+	bardin_slayer_cleave_on_multi_hit = {
+		buffs = {
+			{
+				buff_func = "bardin_slayer_cleave_on_multi_hit",
+				buff_to_add = "bardin_slayer_cleave_on_multi_hit_buff",
+				event = "on_hit",
+			},
+		},
+	},
+	bardin_slayer_cleave_on_multi_hit_buff = {
+		buffs = {
+			{
+				icon = "bardin_slayer_activated_ability_uninterruptible",
+				max_stacks = 1,
+				priority_buff = true,
+				refresh_durations = true,
+				stat_buff = "power_level_melee_cleave",
+			},
+		},
+	},
+	bardin_slayer_crit_on_any_ability_handler = {
+		buffs = {
+			{
+				buff_func = "bardin_slayer_remove_ref_buff_stack",
+				buff_to_remove = "bardin_slayer_crit_on_any_ability_buff",
+				event = "on_critical_action",
+				max_stacks = 1,
+			},
+		},
+	},
+	bardin_slayer_crit_on_any_ability_buff = {
+		buffs = {
+			{
+				icon = "bardin_slayer_crit_chance",
+				perks = {
+					buff_perks.guaranteed_crit,
+				},
+				max_stacks = math.huge,
+			},
+		},
+	},
 	bardin_slayer_passive_cooldown_reduction_on_max_stacks = {
 		buffs = {
 			{
@@ -877,6 +931,7 @@ TalentBuffTemplates.dwarf_ranger = {
 			{
 				icon = "bardin_slayer_passive",
 				refresh_durations = true,
+				refresh_other_stacks_on_remove = true,
 				stat_buff = "increased_weapon_damage",
 			},
 		},
@@ -930,9 +985,34 @@ TalentBuffTemplates.dwarf_ranger = {
 			},
 		},
 	},
+	bardin_slayer_dodge_range = {
+		buffs = {
+			{
+				apply_buff_func = "apply_movement_buff",
+				remove_buff_func = "remove_movement_buff",
+				path_to_movement_setting_to_modify = {
+					"dodging",
+					"distance_modifier",
+				},
+			},
+		},
+	},
+	bardin_slayer_dodge_speed = {
+		buffs = {
+			{
+				apply_buff_func = "apply_movement_buff",
+				remove_buff_func = "remove_movement_buff",
+				path_to_movement_setting_to_modify = {
+					"dodging",
+					"speed_modifier",
+				},
+			},
+		},
+	},
 	bardin_slayer_activated_ability_leap_damage_add = {
 		buffs = {
 			{
+				authority = "server",
 				buff_func = "bardin_slayer_add_buff_on_leap_start",
 				buff_to_add = "bardin_slayer_activated_ability_leap_damage_buff",
 				event = "on_leap_start",
@@ -943,6 +1023,7 @@ TalentBuffTemplates.dwarf_ranger = {
 	bardin_slayer_activated_ability_leap_damage_remove = {
 		buffs = {
 			{
+				authority = "server",
 				buff_func = "bardin_slayer_remove_buff_on_leap_finished",
 				event = "on_leap_finished",
 				max_stacks = 1,
@@ -953,12 +1034,73 @@ TalentBuffTemplates.dwarf_ranger = {
 	bardin_slayer_activated_ability_leap_damage_buff = {
 		buffs = {
 			{
+				buff_to_add = "bardin_slayer_activated_ability_leap_damage_buff_grace_period",
+				icon = "bardin_slayer_activated_ability_leap_damage",
+				max_stacks = 1,
+				remove_buff_func = "add_buff",
+				stat_buff = "power_level",
+				perks = {
+					buff_perks.bloody_mess,
+				},
+			},
+		},
+	},
+	bardin_slayer_activated_ability_leap_damage_buff_grace_period = {
+		buffs = {
+			{
+				duration = 0.5,
 				icon = "bardin_slayer_activated_ability_leap_damage",
 				max_stacks = 1,
 				stat_buff = "power_level",
 				perks = {
 					buff_perks.bloody_mess,
 				},
+				multiplier = buff_tweak_data.bardin_slayer_activated_ability_leap_damage_buff.multiplier,
+			},
+		},
+	},
+	bardin_slayer_activated_ability_leap_double_kill_checker = {
+		buffs = {
+			{
+				buff_func = "bardin_slayer_add_ability_recast",
+				buff_to_add = "bardin_slayer_activated_ability_leap_double_kill_checker_grace_period",
+				event = "on_kill",
+				recast_buff_to_add = "bardin_slayer_activated_ability_leap_double",
+				remove_buff_func = "bardin_slayer_add_ability_grace",
+			},
+		},
+	},
+	bardin_slayer_activated_ability_leap_double_kill_checker_grace_period = {
+		buffs = {
+			{
+				buff_func = "bardin_slayer_add_ability_recast",
+				duration = 0.5,
+				event = "on_kill",
+				recast_buff_to_add = "bardin_slayer_activated_ability_leap_double",
+				remove_buff_func = "bardin_slayer_start_activated_ability_cooldown",
+			},
+		},
+	},
+	bardin_slayer_activated_ability_leap_double = {
+		buffs = {
+			{
+				buff_to_add = "bardin_slayer_activated_ability_leap_double_remove",
+				icon = "bardin_slayer_activated_ability_leap_range",
+				max_stacks = 1,
+				priority_buff = true,
+				remove_buff_func = "slayer_double_talent_start_ability_cooldown_add",
+				perks = {
+					buff_perks.free_ability,
+				},
+			},
+		},
+	},
+	bardin_slayer_activated_ability_leap_double_remove = {
+		buffs = {
+			{
+				duration = 0,
+				max_stacks = 1,
+				remove_buff_func = "slayer_double_talent_start_ability_ability_cooldown",
 			},
 		},
 	},
@@ -1343,9 +1485,9 @@ TalentTrees.dwarf_ranger = {
 			"bardin_slayer_thp_ninjafencer",
 		},
 		{
-			"bardin_slayer_attack_speed_on_double_one_handed_weapons",
-			"bardin_slayer_power_on_double_two_handed_weapons",
-			"bardin_slayer_crit_chance",
+			"bardin_slayer_loadout_based_boon",
+			"bardin_slayer_cleave_on_multi_hit",
+			"bardin_slayer_crit_on_cast",
 		},
 		{
 			"bardin_slayer_smiter_unbalance",
@@ -1823,27 +1965,16 @@ Talents.dwarf_ranger = {
 		},
 	},
 	{
-		description = "bardin_slayer_crit_chance_desc",
-		icon = "bardin_slayer_crit_chance",
-		name = "bardin_slayer_crit_chance",
+		buffer = "server",
+		description = "bardin_slayer_loadout_based_boon_desc",
+		icon = "bardin_slayer_power_on_double_two_handed_weapons",
+		name = "bardin_slayer_loadout_based_boon",
 		num_ranks = 1,
 		description_values = {
 			{
 				value_type = "percent",
-				value = buff_tweak_data.bardin_slayer_crit_chance.bonus,
+				value = buff_tweak_data.bardin_slayer_attack_speed_on_double_one_handed_weapons_buff.multiplier,
 			},
-		},
-		buffs = {
-			"bardin_slayer_crit_chance",
-		},
-	},
-	{
-		buffer = "server",
-		description = "bardin_slayer_power_on_double_two_handed_weapons_desc",
-		icon = "bardin_slayer_power_on_double_two_handed_weapons",
-		name = "bardin_slayer_power_on_double_two_handed_weapons",
-		num_ranks = 1,
-		description_values = {
 			{
 				value_type = "percent",
 				value = buff_tweak_data.bardin_slayer_power_on_double_two_handed_weapons_buff.multiplier,
@@ -1851,22 +1982,43 @@ Talents.dwarf_ranger = {
 		},
 		buffs = {
 			"bardin_slayer_power_on_double_two_handed_weapons",
+			"bardin_slayer_attack_speed_on_double_one_handed_weapons",
 		},
 	},
 	{
-		buffer = "server",
-		description = "bardin_slayer_attack_speed_on_double_one_handed_weapons_desc",
-		icon = "slayer_2_1",
-		name = "bardin_slayer_attack_speed_on_double_one_handed_weapons",
+		buffer = "client",
+		description = "bardin_slayer_cleave_on_multi_hit_desc",
+		icon = "bardin_slayer_activated_ability_uninterruptible",
+		name = "bardin_slayer_cleave_on_multi_hit",
 		num_ranks = 1,
 		description_values = {
 			{
+				value = buff_tweak_data.bardin_slayer_cleave_on_multi_hit.targets,
+			},
+			{
 				value_type = "percent",
-				value = buff_tweak_data.bardin_slayer_attack_speed_on_double_one_handed_weapons_buff.multiplier,
+				value = buff_tweak_data.bardin_slayer_cleave_on_multi_hit_buff.multiplier,
+			},
+			{
+				value = buff_tweak_data.bardin_slayer_cleave_on_multi_hit_buff.duration,
 			},
 		},
 		buffs = {
-			"bardin_slayer_attack_speed_on_double_one_handed_weapons",
+			"bardin_slayer_cleave_on_multi_hit",
+		},
+	},
+	{
+		description = "bardin_slayer_crit_on_cast_desc",
+		icon = "bardin_slayer_crit_chance",
+		name = "bardin_slayer_crit_on_cast",
+		num_ranks = 1,
+		description_values = {
+			{
+				value = buff_tweak_data.bardin_slayer_crit_on_cast.display_value,
+			},
+		},
+		buffs = {
+			"bardin_slayer_crit_on_any_ability_handler",
 		},
 	},
 	{
@@ -1894,7 +2046,7 @@ Talents.dwarf_ranger = {
 	},
 	{
 		buffer = "server",
-		description = "bardin_slayer_passive_increased_max_stacks_desc",
+		description = "bardin_slayer_passive_increased_max_stacks_desc_2",
 		icon = "bardin_slayer_passive_increased_max_stacks",
 		name = "bardin_slayer_passive_increased_max_stacks",
 		num_ranks = 1,
@@ -1940,13 +2092,20 @@ Talents.dwarf_ranger = {
 		},
 	},
 	{
-		description = "bardin_slayer_push_on_dodge_desc",
+		description = "bardin_slayer_push_on_dodge_desc_2",
 		icon = "bardin_slayer_push_on_dodge",
 		name = "bardin_slayer_push_on_dodge",
 		num_ranks = 1,
-		description_values = {},
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.bardin_slayer_dodge_range.display_value,
+			},
+		},
 		buffs = {
 			"bardin_slayer_push_on_dodge",
+			"bardin_slayer_dodge_range",
+			"bardin_slayer_dodge_speed",
 		},
 	},
 	{
@@ -1965,7 +2124,7 @@ Talents.dwarf_ranger = {
 	},
 	{
 		buffer = "server",
-		description = "bardin_slayer_activated_ability_leap_damage_desc",
+		description = "bardin_slayer_activated_ability_leap_damage_desc_2",
 		icon = "bardin_slayer_activated_ability_leap_damage",
 		name = "bardin_slayer_activated_ability_leap_damage",
 		num_ranks = 1,
@@ -1973,6 +2132,9 @@ Talents.dwarf_ranger = {
 			{
 				value_type = "percent",
 				value = buff_tweak_data.bardin_slayer_activated_ability_leap_damage_buff.multiplier,
+			},
+			{
+				value = buff_tweak_data.bardin_slayer_activated_ability_leap_double.duration,
 			},
 		},
 		buffs = {
@@ -2061,6 +2223,15 @@ Talents.dwarf_ranger = {
 		buffs = {
 			"power_level_unbalance",
 		},
+	},
+	{
+		buffer = "server",
+		icon = "icons_placeholder",
+		name = "bardin_slayer_tbd",
+		num_ranks = 1,
+		description = string.format("descirption"),
+		description_values = {},
+		buffs = {},
 	},
 	{
 		buffer = "server",

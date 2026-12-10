@@ -28,7 +28,7 @@ ActionWarpfireThrower.client_owner_start_action = function (self, new_action, t,
 
 	local overcharge_amount = PlayerUnitStatusSettings.overcharge_values[self.current_action.overcharge_type]
 
-	self.overcharge_extension:add_charge(overcharge_amount)
+	self.overcharge_extension:add_charge(overcharge_amount, nil, self.current_action.overcharge_type)
 end
 
 ActionWarpfireThrower.client_owner_post_update = function (self, dt, t, world, can_damage)
@@ -40,7 +40,7 @@ ActionWarpfireThrower.client_owner_post_update = function (self, dt, t, world, c
 	if self.state == "shooting" and self.overcharge_timer >= current_action.overcharge_interval then
 		local overcharge_amount = PlayerUnitStatusSettings.overcharge_values[current_action.overcharge_type]
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, current_action.overcharge_type)
 
 		self.overcharge_timer = 0
 	end

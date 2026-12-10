@@ -61,8 +61,7 @@ ActionMeleeStart.client_owner_post_update = function (self, dt, t, world)
 
 		status_extension:set_blocking(true)
 		status_extension:set_charge_blocking(true)
-
-		status_extension.timed_block = t + 0.5
+		status_extension:start_timed_block(t)
 	end
 
 	if self.zoom_condition_function and self.zoom_condition_function(action.lookup_data) then

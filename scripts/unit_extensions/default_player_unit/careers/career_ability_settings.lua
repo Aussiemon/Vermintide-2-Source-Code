@@ -169,7 +169,7 @@ ActivatedAbilitySettings = {
 		{
 			action_name = "action_career_wh_2",
 			cooldown = 70,
-			description = "career_active_desc_wh_2",
+			description = "career_active_desc_wh_2_2",
 			display_name = "career_active_name_wh_2",
 			icon = "victor_bountyhunter_activated_ability",
 			weapon_name = "victor_bountyhunter_career_skill_weapon",
@@ -328,7 +328,7 @@ PassiveAbilitySettings = {
 				display_name = "career_passive_name_es_1b",
 			},
 			{
-				description = "career_passive_desc_es_1c_2",
+				description = "career_passive_desc_es_1c_3",
 				display_name = "career_passive_name_es_1c",
 			},
 			{
@@ -342,7 +342,7 @@ PassiveAbilitySettings = {
 		},
 	},
 	es_2 = {
-		description = "career_passive_desc_es_2a_2",
+		description = "career_passive_desc_es_2a_3",
 		display_name = "career_passive_name_es_2",
 		icon = "markus_knight_passive",
 		buffs = {
@@ -394,10 +394,12 @@ PassiveAbilitySettings = {
 			"kerillian_shade_passive_sfx",
 			"kerillian_shade_passive_backstab_killing_blow",
 			"kerillian_shade_passive_stealth_parry",
+			"kerillian_shade_passive_crit",
 			"kerillian_shade_stealth_crits",
 			"kerillian_shade_stealth_crits_remover",
 			"kerillian_shade_ability_cooldown_on_hit",
 			"kerillian_shade_ability_cooldown_on_damage_taken",
+			"kerillian_shade_dodge_speed_parry",
 		},
 		perks = {
 			{
@@ -405,12 +407,16 @@ PassiveAbilitySettings = {
 				display_name = "career_passive_name_we_1_2",
 			},
 			{
-				description = "career_passive_desc_we_1d",
+				description = "career_passive_desc_we_1d_2",
 				display_name = "career_passive_name_we_1d",
 			},
 			{
 				description = "career_passive_desc_we_1a_3",
 				display_name = "career_passive_name_we_1",
+			},
+			{
+				description = "career_passive_desc_we_1e",
+				display_name = "career_passive_name_we_1e",
 			},
 		},
 	},
@@ -429,12 +435,16 @@ PassiveAbilitySettings = {
 		},
 		perks = {
 			{
-				description = "career_passive_desc_we_2b_2",
+				description = "career_passive_desc_we_2b_3",
 				display_name = "career_passive_name_we_2b",
 			},
 			{
 				description = "career_passive_desc_we_2c_2",
 				display_name = "career_passive_name_we_2c",
+			},
+			{
+				description = "career_passive_desc_we_2d",
+				display_name = "career_passive_name_we_2d",
 			},
 		},
 	},
@@ -488,7 +498,7 @@ PassiveAbilitySettings = {
 		},
 	},
 	wh_2 = {
-		description = "career_passive_desc_wh_2a_2",
+		description = "career_passive_desc_wh_2a_3",
 		display_name = "career_passive_name_wh_2",
 		icon = "victor_bountyhunter_passive",
 		buffs = {
@@ -498,8 +508,19 @@ PassiveAbilitySettings = {
 			"victor_bountyhunter_passive_increased_ammunition",
 			"victor_bountyhunter_ability_cooldown_on_hit",
 			"victor_bountyhunter_ability_cooldown_on_damage_taken",
+			"victor_bountyhunter_reduce_passive_cooldown_on_melee_kill",
+			"victor_bountyhunter_reload_on_kill",
+			"victor_bountyhunter_weapon_swap_buff",
 		},
 		perks = {
+			{
+				description = "career_passive_desc_wh_2e",
+				display_name = "victor_bountyhunter_weapon_swap_buff",
+			},
+			{
+				description = "career_passive_desc_wh_2d",
+				display_name = "career_passive_name_wh_2d",
+			},
 			{
 				description = "career_passive_desc_wh_2b_2",
 				display_name = "career_passive_name_wh_2b",
@@ -521,6 +542,7 @@ PassiveAbilitySettings = {
 			"victor_witchhunter_headshot_multiplier_increase",
 			"victor_witchhunter_ability_cooldown_on_hit",
 			"victor_witchhunter_ability_cooldown_on_damage_taken",
+			"victor_witchhunter_passive_crit_chance",
 		},
 		perks = {
 			{
@@ -530,6 +552,14 @@ PassiveAbilitySettings = {
 			{
 				description = "career_passive_desc_wh_3c",
 				display_name = "career_passive_name_wh_3c",
+			},
+			{
+				description = "career_passive_desc_wh_3e",
+				display_name = "career_passive_name_wh_3e",
+			},
+			{
+				description = "career_passive_desc_wh_3d",
+				display_name = "career_passive_name_wh_3d",
 			},
 		},
 	},
@@ -598,6 +628,7 @@ PassiveAbilitySettings = {
 			"sienna_unchained_passive_increased_melee_power_on_overcharge",
 			"sienna_unchained_ability_cooldown_on_hit",
 			"sienna_unchained_ability_cooldown_on_damage_taken",
+			"sienna_unchained_attack_speed_on_high_overcharge",
 		},
 		perks = {
 			{
@@ -605,7 +636,7 @@ PassiveAbilitySettings = {
 				display_name = "career_passive_name_bw_3b",
 			},
 			{
-				description = "career_passive_desc_bw_3c_2",
+				description = "career_passive_desc_bw_3c_3",
 				display_name = "career_passive_name_bw_3c",
 			},
 		},

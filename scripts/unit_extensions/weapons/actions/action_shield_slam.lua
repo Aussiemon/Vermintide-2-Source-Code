@@ -150,7 +150,7 @@ ActionShieldSlam.client_owner_start_action = function (self, new_action, t, chai
 	if overcharge_type then
 		local overcharge_amount = PlayerUnitStatusSettings.overcharge_values[overcharge_type]
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 	end
 
 	self._num_targets_hit = 0

@@ -8,18 +8,6 @@ local buff_tweak_data = {
 	markus_huntsman_ability_cooldown_on_damage_taken = {
 		bonus = 0.4,
 	},
-	markus_huntsman_passive = {
-		bonus = 1,
-	},
-	markus_huntsman_passive_crit_aura = {
-		range = 5,
-	},
-	markus_huntsman_passive_crit_aura_buff = {
-		bonus = 0.05,
-	},
-	markus_huntsman_passive_increased_ammunition = {
-		multiplier = 0.5,
-	},
 	markus_huntsman_activated_ability = {
 		attack_speed_multiplier = 1,
 		dodge_distance_multiplier = 0.95,
@@ -29,12 +17,23 @@ local buff_tweak_data = {
 		move_speed_multiplier = 0.9,
 		reload_speed_multiplier = -0.4,
 	},
+	markus_huntsman_passive = {
+		bonus = 1,
+	},
+	markus_huntsman_passive_crit_aura = {
+		range = 10,
+	},
+	markus_huntsman_passive_crit_aura_buff = {
+		bonus = 0.05,
+	},
+	markus_huntsman_passive_increased_ammunition = {
+		multiplier = 0.5,
+	},
 	markus_huntsman_vanguard = {},
 	markus_huntsman_bloodlust = {},
 	markus_huntsman_conqueror = {},
-	markus_huntsman_increased_damage_to_wounded_enemies = {
-		display_health_threshold = 0.5,
-		multiplier = 0.3,
+	markus_huntsman_ranged_pierce_on_crit_buff = {
+		bonus = 1,
 	},
 	markus_huntsman_headshot_damage = {
 		multiplier = 0.5,
@@ -47,7 +46,7 @@ local buff_tweak_data = {
 		bonus = 0.25,
 	},
 	markus_huntsman_passive_temp_health_on_headshot = {
-		bonus = 2,
+		bonus = 10,
 	},
 	markus_huntsman_reload_speed_passive_stacks_buff = {
 		multiplier = 0.05,
@@ -63,24 +62,26 @@ local buff_tweak_data = {
 	markus_huntsman_fast_passive = {
 		presentation_multiplier = 0.3,
 	},
-	markus_huntsman_passive_melee_kills = {
-		max_sub_buff_stacks = 8,
-	},
-	markus_huntsman_movement_speed = {
-		multiplier = 1.1,
-	},
-	markus_huntsman_damage_reduction_on_monster_kill_buff = {
-		display_multiplier = 0.3,
-		multiplier = -0.27,
-	},
-	markus_huntsman_damage_reduction_on_monster_kill_passive = {
-		multiplier = -0.03,
-	},
 	markus_huntsman_ammo_on_special_kill = {
 		ammo_bonus_fraction = 0.1,
 	},
+	markus_huntsman_stacking_damage_reduction_on_kills = {
+		description_damage_reduction = 0.1,
+		description_max_stacks = 4,
+	},
+	markus_huntsman_improved_crit_aura = {
+		bonus_description = 0.1,
+		range = 10,
+	},
+	markus_huntsman_improved_crit_aura_buff = {
+		bonus = 0.05,
+	},
 	markus_huntsman_activated_ability_cooldown = {
-		multiplier = -0.3,
+		multiplier = -0.2,
+	},
+	markus_huntsman_activated_ability_cooldown_on_kill = {
+		duration = 6,
+		multiplier = 0.15,
 	},
 	markus_huntsman_activated_ability_duration = {
 		duration = 10,
@@ -91,23 +92,23 @@ local buff_tweak_data = {
 	markus_knight_ability_cooldown_on_damage_taken = {
 		bonus = 0.5,
 	},
+	markus_knight_activated_ability = {
+		duration = 1.7,
+	},
 	markus_knight_passive = {
-		range = 5,
-	},
-	markus_knight_passive_damage_reduction = {
-		multiplier = -0.1,
-	},
-	markus_knight_passive_increased_stamina = {
-		bonus = 2,
+		range = 10,
 	},
 	markus_knight_passive_defence_aura = {
 		multiplier = -0.15,
 	},
-	markus_knight_activated_ability = {
-		duration = 1.7,
-	},
 	markus_knight_passive_defence_aura_range = {
 		multiplier = -0.15,
+	},
+	markus_knight_passive_increased_stamina = {
+		bonus = 2,
+	},
+	markus_knight_passive_damage_reduction = {
+		multiplier = -0.1,
 	},
 	markus_knight_vanguard = {},
 	markus_knight_reaper = {},
@@ -183,15 +184,15 @@ local buff_tweak_data = {
 	markus_mercenary_passive = {
 		targets = 3,
 	},
+	markus_mercenary_passive_proc = {
+		duration = 6,
+		multiplier = 0.1,
+	},
 	markus_mercenary_passive_crit_chance = {
 		bonus = 0.05,
 	},
 	markus_mercenary_passive_hit_mass_reduction = {
 		multiplier = -0.25,
-	},
-	markus_mercenary_passive_proc = {
-		duration = 6,
-		multiplier = 0.1,
 	},
 	markus_mercenary_reaper = {},
 	markus_mercenary_bloodlust = {},
@@ -363,6 +364,7 @@ TalentBuffTemplates.empire_soldier = {
 				icon = "markus_huntsman_activated_ability",
 				max_stacks = 1,
 				name = "markus_huntsman_activated_ability",
+				reapply_buff_func = "apply_huntsman_activated_ability",
 				refresh_durations = true,
 				remove_buff_func = "end_huntsman_activated_ability",
 				duration = buff_tweak_data.markus_huntsman_activated_ability.duration,
@@ -729,6 +731,73 @@ TalentBuffTemplates.empire_soldier = {
 			},
 		},
 	},
+	markus_huntsman_reload_speed_passive_stacks = {
+		buffs = {
+			{
+				buff_to_add = "markus_huntsman_reload_speed_passive_stacks_buff",
+				buff_to_check = "markus_huntsman_auto_headshot",
+				parent_stacks_per_stack = 1,
+				update_func = "set_stacks_on_stacks",
+			},
+		},
+	},
+	markus_huntsman_reload_speed_passive_stacks_buff = {
+		buffs = {
+			{
+				icon = "markus_huntsman_passive_crit_buff_on_headshot",
+				stat_buff = "power_level_ranged",
+			},
+		},
+	},
+	markus_huntsman_ranged_pierce_on_crit = {
+		buffs = {
+			{
+				buff_func = "add_buff",
+				buff_to_add = "markus_huntsman_ranged_pierce_on_crit_buff",
+				event = "on_critical_hit",
+			},
+		},
+	},
+	markus_huntsman_ranged_pierce_on_crit_buff = {
+		buffs = {
+			{
+				buff_func = "remove_self",
+				event = "on_ranged_hit",
+				icon = "markus_huntsman_reduced_spread",
+				max_stacks = 1,
+				stat_buff = "ranged_additional_penetrations",
+			},
+		},
+	},
+	markus_huntsman_power_on_headshot = {
+		buffs = {
+			{
+				buff_func = "add_buff_on_first_target_hit_headshot",
+				buff_to_add = "markus_huntsman_power_on_headshot_buff",
+				event = "on_hit",
+			},
+		},
+	},
+	markus_huntsman_power_on_headshot_buff = {
+		buffs = {
+			{
+				icon = "markus_huntsman_damage_reduction_on_monster_kill",
+				refresh_durations = true,
+				stat_buff = "power_level",
+			},
+		},
+	},
+	markus_huntsman_passive_on_crit = {
+		buffs = {
+			{
+				buff_func = "add_buff_stack_on_melee_critical_hit",
+				buff_to_add = "markus_huntsman_auto_headshot",
+				event = "on_hit",
+				reference_buff = "markus_huntsman_passive",
+				remove_buff_func = "on_crit_passive_removed",
+			},
+		},
+	},
 	markus_huntsman_headshots_increase_reload_speed = {
 		buffs = {
 			{
@@ -771,87 +840,16 @@ TalentBuffTemplates.empire_soldier = {
 	markus_huntsman_passive_temp_health_on_headshot = {
 		buffs = {
 			{
-				buff_func = "heal_finesse_damage_on_ranged",
-				event = "on_hit",
-			},
-		},
-	},
-	markus_huntsman_reload_speed_passive_stacks = {
-		buffs = {
-			{
-				buff_to_add = "markus_huntsman_reload_speed_passive_stacks_buff",
-				buff_to_check = "markus_huntsman_auto_headshot",
-				parent_stacks_per_stack = 1,
-				update_func = "set_stacks_on_stacks",
-			},
-		},
-	},
-	markus_huntsman_reload_speed_passive_stacks_buff = {
-		buffs = {
-			{
-				icon = "markus_huntsman_passive_crit_buff_on_headshot",
-				stat_buff = "power_level_ranged",
-			},
-		},
-	},
-	markus_huntsman_power_on_headshot = {
-		buffs = {
-			{
-				buff_func = "add_buff_on_first_target_hit_headshot",
-				buff_to_add = "markus_huntsman_power_on_headshot_buff",
-				event = "on_hit",
-			},
-		},
-	},
-	markus_huntsman_power_on_headshot_buff = {
-		buffs = {
-			{
-				icon = "markus_huntsman_damage_reduction_on_monster_kill",
-				refresh_durations = true,
-				stat_buff = "power_level",
-			},
-		},
-	},
-	markus_huntsman_passive_on_crit = {
-		buffs = {
-			{
-				buff_func = "add_buff_stack_on_melee_critical_hit",
-				buff_to_add = "markus_huntsman_auto_headshot",
-				event = "on_hit",
-				reference_buff = "markus_huntsman_passive",
-				remove_buff_func = "on_crit_passive_removed",
-			},
-		},
-	},
-	markus_huntsman_passive_melee_kills = {
-		buffs = {
-			{
-				buff_func = "markus_huntsman_passive_on_melee_kills",
-				buff_to_add = "markus_huntsman_auto_headshot",
-				counter_buff_to_add = "markus_huntsman_passive_melee_kills_counter",
+				buff_func = "markus_huntsman_restore_thp_on_ranged_headshot_kill",
 				event = "on_kill",
-				reference_buff = "markus_huntsman_passive",
 			},
 		},
 	},
-	markus_huntsman_passive_melee_kills_counter = {
+	markus_huntsman_ammo_on_special_kill = {
 		buffs = {
 			{
-				icon = "markus_huntsman_reduced_spread",
-				max_stacks = 8,
-				reset_on_max_stacks = true,
-			},
-		},
-	},
-	markus_huntsman_movement_speed = {
-		buffs = {
-			{
-				apply_buff_func = "apply_movement_buff",
-				max_stacks = 1,
-				remove_buff_func = "remove_movement_buff",
-				path_to_movement_setting_to_modify = {
-					"move_speed",
-				},
+				buff_func = "restore_ammo_on_special_kill",
+				event = "on_special_killed",
 			},
 		},
 	},
@@ -869,7 +867,7 @@ TalentBuffTemplates.empire_soldier = {
 	markus_huntsman_defence_buff = {
 		buffs = {
 			{
-				icon = "markus_huntsman_damage_reduction_on_monster_kill",
+				icon = "markus_huntsman_debuff_defence_on_crit",
 				multiplier = -0.1,
 				stat_buff = "damage_taken",
 			},
@@ -884,44 +882,36 @@ TalentBuffTemplates.empire_soldier = {
 			},
 		},
 	},
-	markus_huntsman_damage_reduction_on_monster_kill = {
+	markus_huntsman_improved_crit_aura = {
 		buffs = {
 			{
-				buff_func = "add_buff",
-				buff_to_add = "markus_huntsman_damage_reduction_on_monster_kill_buff",
-				event = "on_boss_killed",
+				buff_to_add = "markus_huntsman_improved_crit_aura_buff",
+				remove_buff_func = "remove_aura_buff",
+				update_func = "activate_buff_on_distance",
 			},
 		},
 	},
-	markus_huntsman_damage_reduction_on_monster_kill_buff = {
-		buffs = {
-			{
-				icon = "markus_huntsman_damage_reduction_on_monster_kill",
-				max_stacks = 1,
-				stat_buff = "damage_taken",
-			},
-		},
-	},
-	markus_huntsman_damage_reduction_on_monster_kill_passive = {
+	markus_huntsman_improved_crit_aura_buff = {
 		buffs = {
 			{
 				max_stacks = 1,
-				stat_buff = "damage_taken",
-			},
-		},
-	},
-	markus_huntsman_ammo_on_special_kill = {
-		buffs = {
-			{
-				buff_func = "restore_ammo_on_special_kill",
-				event = "on_special_killed",
+				stat_buff = "critical_strike_chance",
 			},
 		},
 	},
 	markus_huntsman_activated_ability_cooldown = {
 		buffs = {
 			{
-				stat_buff = "activated_cooldown",
+				apply_buff_func = "add_modify_ability_max_cooldown",
+				remove_buff_func = "remove_modify_ability_max_cooldown",
+			},
+		},
+	},
+	markus_huntsman_activated_ability_cooldown_on_kill = {
+		buffs = {
+			{
+				buff_func = "markus_huntsman_reduce_activated_ability_cooldown_on_kill",
+				event = "on_special_killed",
 			},
 		},
 	},
@@ -1576,8 +1566,9 @@ TalentBuffTemplates.empire_soldier = {
 	markus_mercenary_activated_ability_cooldown_no_heal = {
 		buffs = {
 			{
+				apply_buff_func = "add_modify_ability_max_cooldown",
 				name = "markus_mercenary_activated_ability_cooldown_no_heal",
-				stat_buff = "activated_cooldown",
+				remove_buff_func = "remove_modify_ability_max_cooldown",
 			},
 		},
 	},
@@ -1603,7 +1594,7 @@ TalentTrees.empire_soldier = {
 		},
 		{
 			"markus_huntsman_third_shot_free",
-			"markus_huntsman_debuff_defence_on_crit",
+			"markus_huntsman_ranged_pierce_on_crit",
 			"markus_huntsman_headshot_damage",
 		},
 		{
@@ -1618,8 +1609,8 @@ TalentTrees.empire_soldier = {
 		},
 		{
 			"markus_huntsman_ammo_on_special_kill",
-			"markus_huntsman_movement_speed_2",
-			"markus_huntsman_movement_speed",
+			"markus_huntsman_stacking_damage_reduction_on_kills",
+			"markus_huntsman_improved_crit_aura",
 		},
 		{
 			"markus_huntsman_activated_ability_cooldown",
@@ -1779,22 +1770,18 @@ Talents.empire_soldier = {
 		},
 	},
 	{
-		buffer = "server",
-		description = "markus_huntsman_debuff_defence_on_crit_desc_2",
-		icon = "markus_huntsman_debuff_defence_on_crit",
-		name = "markus_huntsman_debuff_defence_on_crit",
+		buffer = "client",
+		description = "markus_huntsman_ranged_pierce_on_crit_desc",
+		icon = "markus_huntsman_reduced_spread",
+		name = "markus_huntsman_ranged_pierce_on_crit",
 		num_ranks = 1,
 		description_values = {
 			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("defence_debuff_enemies", "adventure").buffs[1].multiplier,
-			},
-			{
-				value = BuffUtils.get_buff_template("defence_debuff_enemies", "adventure").buffs[1].duration,
+				value = buff_tweak_data.markus_huntsman_ranged_pierce_on_crit_buff.bonus,
 			},
 		},
 		buffs = {
-			"markus_huntsman_debuff_defence_on_crit",
+			"markus_huntsman_ranged_pierce_on_crit",
 		},
 	},
 	{
@@ -1811,141 +1798,6 @@ Talents.empire_soldier = {
 		},
 		buffs = {
 			"markus_huntsman_headshot_damage",
-		},
-	},
-	{
-		description = "markus_huntsman_headshots_increase_reload_speed_desc",
-		icon = "markus_huntsman_headshots_increase_reload_speed",
-		name = "markus_huntsman_headshots_increase_reload_speed",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = buff_tweak_data.markus_huntsman_headshots_increase_reload_speed_buff.multiplier,
-			},
-			{
-				value = buff_tweak_data.markus_huntsman_headshots_increase_reload_speed_buff.duration,
-			},
-		},
-		buffs = {
-			"markus_huntsman_headshots_increase_reload_speed",
-		},
-	},
-	{
-		buffer = "both",
-		description = "markus_huntsman_passive_crit_buff_on_headshot_desc",
-		icon = "markus_huntsman_passive_crit_buff_on_headshot",
-		name = "markus_huntsman_passive_crit_buff_on_headshot",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = buff_tweak_data.markus_huntsman_passive_crit_buff.bonus,
-			},
-		},
-		buffs = {},
-	},
-	{
-		buffer = "server",
-		description = "markus_huntsman_passive_temp_health_on_headshot_desc",
-		icon = "markus_huntsman_reduced_spread",
-		name = "markus_huntsman_passive_temp_health_on_headshot",
-		num_ranks = 1,
-		description_values = {
-			{
-				value = buff_tweak_data.markus_huntsman_passive_temp_health_on_headshot.bonus,
-			},
-		},
-		buffs = {
-			"markus_huntsman_passive_temp_health_on_headshot",
-		},
-	},
-	{
-		buffer = "both",
-		description = "markus_huntsman_movement_speed_desc",
-		icon = "markus_huntsman_max_stamina",
-		name = "markus_huntsman_movement_speed",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "baked_percent",
-				value = buff_tweak_data.markus_huntsman_movement_speed.multiplier,
-			},
-		},
-		buffs = {
-			"markus_huntsman_movement_speed",
-		},
-	},
-	{
-		buffer = "both",
-		description = "markus_huntsman_movement_speed_desc_2",
-		icon = "markus_huntsman_damage_reduction_on_monster_kill",
-		name = "markus_huntsman_movement_speed_2",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "baked_percent",
-				value = buff_tweak_data.markus_huntsman_movement_speed.multiplier,
-			},
-			{
-				value = buff_tweak_data.markus_huntsman_defence_buff.max_stacks,
-			},
-		},
-		buffs = {
-			"markus_huntsman_stacking_damage_reduction_on_kills",
-			"markus_huntsman_defence_remove",
-		},
-	},
-	{
-		description = "markus_huntsman_ammo_on_special_kill_desc",
-		icon = "markus_huntsman_ammo_on_special_kill",
-		name = "markus_huntsman_ammo_on_special_kill",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = buff_tweak_data.markus_huntsman_ammo_on_special_kill.ammo_bonus_fraction,
-			},
-		},
-		buffs = {
-			"markus_huntsman_ammo_on_special_kill",
-		},
-	},
-	{
-		buffer = "both",
-		description = "markus_huntsman_activated_ability_improved_stealth_desc",
-		icon = "markus_huntsman_activated_ability_improved_stealth",
-		name = "markus_huntsman_activated_ability_improved_stealth",
-		num_ranks = 1,
-		description_values = {},
-		buffs = {},
-	},
-	{
-		buffer = "both",
-		description = "markus_huntsman_activated_ability_duration_desc",
-		icon = "markus_huntsman_activated_ability_duration",
-		name = "markus_huntsman_activated_ability_duration",
-		num_ranks = 1,
-		description_values = {
-			{
-				value = buff_tweak_data.markus_huntsman_activated_ability_duration.duration,
-			},
-		},
-		buffs = {},
-	},
-	{
-		description = "markus_huntsman_activated_ability_cooldown_desc",
-		icon = "markus_huntsman_activated_ability_cooldown",
-		name = "markus_huntsman_activated_ability_cooldown",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = buff_tweak_data.markus_huntsman_activated_ability_cooldown.multiplier,
-			},
-		},
-		buffs = {
-			"markus_huntsman_activated_ability_cooldown",
 		},
 	},
 	{
@@ -2009,6 +1861,145 @@ Talents.empire_soldier = {
 		},
 		buffs = {
 			"power_level_unbalance",
+		},
+	},
+	{
+		description = "markus_huntsman_headshots_increase_reload_speed_desc_2",
+		icon = "markus_huntsman_headshots_increase_reload_speed",
+		name = "markus_huntsman_headshots_increase_reload_speed",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.markus_huntsman_headshots_increase_reload_speed_buff.multiplier,
+			},
+			{
+				value = buff_tweak_data.markus_huntsman_headshots_increase_reload_speed_buff.duration,
+			},
+		},
+		buffs = {
+			"markus_huntsman_headshots_increase_reload_speed",
+		},
+	},
+	{
+		buffer = "both",
+		description = "markus_huntsman_passive_crit_buff_on_headshot_desc",
+		icon = "markus_huntsman_passive_crit_buff_on_headshot",
+		name = "markus_huntsman_passive_crit_buff_on_headshot",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.markus_huntsman_passive_crit_buff.bonus,
+			},
+		},
+		buffs = {},
+	},
+	{
+		buffer = "server",
+		description = "markus_huntsman_passive_temp_health_on_headshot_desc_2",
+		icon = "markus_huntsman_damage_reduction_on_monster_kill",
+		name = "markus_huntsman_passive_temp_health_on_headshot",
+		num_ranks = 1,
+		description_values = {
+			{
+				value = buff_tweak_data.markus_huntsman_passive_temp_health_on_headshot.bonus,
+			},
+		},
+		buffs = {
+			"markus_huntsman_passive_temp_health_on_headshot",
+		},
+	},
+	{
+		description = "markus_huntsman_ammo_on_special_kill_desc",
+		icon = "markus_huntsman_ammo_on_special_kill",
+		name = "markus_huntsman_ammo_on_special_kill",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.markus_huntsman_ammo_on_special_kill.ammo_bonus_fraction,
+			},
+		},
+		buffs = {
+			"markus_huntsman_ammo_on_special_kill",
+		},
+	},
+	{
+		buffer = "both",
+		description = "markus_huntsman_stacking_damage_reduction_on_kills_desc",
+		icon = "markus_huntsman_debuff_defence_on_crit",
+		name = "markus_huntsman_stacking_damage_reduction_on_kills",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.markus_huntsman_stacking_damage_reduction_on_kills.description_damage_reduction,
+			},
+			{
+				value = buff_tweak_data.markus_huntsman_stacking_damage_reduction_on_kills.description_max_stacks,
+			},
+		},
+		buffs = {
+			"markus_huntsman_stacking_damage_reduction_on_kills",
+			"markus_huntsman_defence_remove",
+		},
+	},
+	{
+		buffer = "server",
+		description = "markus_huntsman_improved_crit_aura_desc",
+		icon = "markus_huntsman_crit_aura",
+		name = "markus_huntsman_improved_crit_aura",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.markus_huntsman_improved_crit_aura.bonus_description,
+			},
+		},
+		buffs = {
+			"markus_huntsman_improved_crit_aura",
+		},
+	},
+	{
+		buffer = "both",
+		description = "markus_huntsman_activated_ability_improved_stealth_desc",
+		icon = "markus_huntsman_activated_ability_improved_stealth",
+		name = "markus_huntsman_activated_ability_improved_stealth",
+		num_ranks = 1,
+		description_values = {},
+		buffs = {},
+	},
+	{
+		buffer = "both",
+		description = "markus_huntsman_activated_ability_duration_desc_2",
+		icon = "markus_huntsman_activated_ability_duration",
+		name = "markus_huntsman_activated_ability_duration",
+		num_ranks = 1,
+		description_values = {
+			{
+				value = buff_tweak_data.markus_huntsman_activated_ability_duration.duration,
+			},
+		},
+		buffs = {},
+	},
+	{
+		description = "markus_huntsman_activated_ability_cooldown_desc_2",
+		icon = "markus_huntsman_activated_ability_cooldown",
+		name = "markus_huntsman_activated_ability_cooldown",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.markus_huntsman_activated_ability_cooldown.multiplier,
+			},
+			{
+				value_type = "percent",
+				value = buff_tweak_data.markus_huntsman_activated_ability_cooldown_on_kill.multiplier,
+			},
+		},
+		buffs = {
+			"markus_huntsman_activated_ability_cooldown",
 		},
 	},
 	{
@@ -2163,6 +2154,69 @@ Talents.empire_soldier = {
 	},
 	{
 		buffer = "server",
+		description = "tank_unbalance_desc",
+		icon = "markus_knight_tank_unbalance",
+		name = "markus_knight_tank_unbalance",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("tank_unbalance_buff", "adventure").buffs[1].bonus,
+			},
+			{
+				value = BuffUtils.get_buff_template("tank_unbalance_buff", "adventure").buffs[1].duration,
+			},
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("tank_unbalance", "adventure").buffs[1].display_multiplier,
+			},
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("tank_unbalance", "adventure").buffs[1].max_display_multiplier,
+			},
+		},
+		buffs = {
+			"tank_unbalance",
+		},
+	},
+	{
+		buffer = "server",
+		description = "linesman_unbalance_desc",
+		icon = "markus_knight_linesman_unbalance",
+		name = "markus_knight_linesman_unbalance",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].display_multiplier,
+			},
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].max_display_multiplier,
+			},
+		},
+		buffs = {
+			"linesman_unbalance",
+		},
+	},
+	{
+		buffer = "server",
+		description = "power_level_unbalance_desc",
+		icon = "markus_knight_power_level_unbalance",
+		name = "markus_knight_power_level_unbalance",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("power_level_unbalance", "adventure").buffs[1].multiplier,
+			},
+		},
+		buffs = {
+			"power_level_unbalance",
+		},
+	},
+	{
+		buffer = "server",
 		description = "markus_knight_improved_passive_defence_aura_desc",
 		icon = "markus_knight_improved_passive_defence_aura",
 		name = "markus_knight_improved_passive_defence_aura",
@@ -2179,7 +2233,7 @@ Talents.empire_soldier = {
 	},
 	{
 		buffer = "server",
-		description = "markus_knight_passive_block_cost_aura_desc_2",
+		description = "markus_knight_passive_block_cost_aura_desc",
 		icon = "markus_knight_passive_block_cost_aura",
 		name = "markus_knight_passive_block_cost_aura",
 		num_ranks = 1,
@@ -2191,7 +2245,6 @@ Talents.empire_soldier = {
 		},
 		buffs = {
 			"markus_knight_passive_block_cost_aura",
-			"markus_knight_passive_range",
 		},
 	},
 	{
@@ -2303,69 +2356,6 @@ Talents.empire_soldier = {
 		buffs = {
 			"markus_knight_ability_attack_speed_enemy_hit_blast",
 			"markus_knight_ability_attack_speed_enemy_hit_charge",
-		},
-	},
-	{
-		buffer = "server",
-		description = "tank_unbalance_desc",
-		icon = "markus_knight_tank_unbalance",
-		name = "markus_knight_tank_unbalance",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("tank_unbalance_buff", "adventure").buffs[1].bonus,
-			},
-			{
-				value = BuffUtils.get_buff_template("tank_unbalance_buff", "adventure").buffs[1].duration,
-			},
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("tank_unbalance", "adventure").buffs[1].display_multiplier,
-			},
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("tank_unbalance", "adventure").buffs[1].max_display_multiplier,
-			},
-		},
-		buffs = {
-			"tank_unbalance",
-		},
-	},
-	{
-		buffer = "server",
-		description = "linesman_unbalance_desc",
-		icon = "markus_knight_linesman_unbalance",
-		name = "markus_knight_linesman_unbalance",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].display_multiplier,
-			},
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].max_display_multiplier,
-			},
-		},
-		buffs = {
-			"linesman_unbalance",
-		},
-	},
-	{
-		buffer = "server",
-		description = "power_level_unbalance_desc",
-		icon = "markus_knight_power_level_unbalance",
-		name = "markus_knight_power_level_unbalance",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("power_level_unbalance", "adventure").buffs[1].multiplier,
-			},
-		},
-		buffs = {
-			"power_level_unbalance",
 		},
 	},
 	{
@@ -2504,6 +2494,62 @@ Talents.empire_soldier = {
 		},
 	},
 	{
+		buffer = "server",
+		description = "linesman_unbalance_desc",
+		icon = "markus_mercenary_linesman_unbalance",
+		name = "markus_mercenary_linesman_unbalance",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].display_multiplier,
+			},
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].max_display_multiplier,
+			},
+		},
+		buffs = {
+			"linesman_unbalance",
+		},
+	},
+	{
+		buffer = "server",
+		description = "smiter_unbalance_desc",
+		icon = "markus_mercenary_smiter_unbalance",
+		name = "markus_mercenary_smiter_unbalance",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("smiter_unbalance", "adventure").buffs[1].display_multiplier,
+			},
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("smiter_unbalance", "adventure").buffs[1].max_display_multiplier,
+			},
+		},
+		buffs = {
+			"smiter_unbalance",
+		},
+	},
+	{
+		buffer = "server",
+		description = "power_level_unbalance_desc",
+		icon = "markus_mercenary_power_level_unbalance",
+		name = "markus_mercenary_power_level_unbalance",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = BuffUtils.get_buff_template("power_level_unbalance", "adventure").buffs[1].multiplier,
+			},
+		},
+		buffs = {
+			"power_level_unbalance",
+		},
+	},
+	{
 		buffer = "both",
 		description = "markus_mercenary_passive_power_level_on_proc_desc",
 		icon = "markus_mercenary_passive_power_level_on_proc",
@@ -2623,62 +2669,6 @@ Talents.empire_soldier = {
 			},
 		},
 		buffs = {},
-	},
-	{
-		buffer = "server",
-		description = "linesman_unbalance_desc",
-		icon = "markus_mercenary_linesman_unbalance",
-		name = "markus_mercenary_linesman_unbalance",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].display_multiplier,
-			},
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("linesman_unbalance", "adventure").buffs[1].max_display_multiplier,
-			},
-		},
-		buffs = {
-			"linesman_unbalance",
-		},
-	},
-	{
-		buffer = "server",
-		description = "smiter_unbalance_desc",
-		icon = "markus_mercenary_smiter_unbalance",
-		name = "markus_mercenary_smiter_unbalance",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("smiter_unbalance", "adventure").buffs[1].display_multiplier,
-			},
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("smiter_unbalance", "adventure").buffs[1].max_display_multiplier,
-			},
-		},
-		buffs = {
-			"smiter_unbalance",
-		},
-	},
-	{
-		buffer = "server",
-		description = "power_level_unbalance_desc",
-		icon = "markus_mercenary_power_level_unbalance",
-		name = "markus_mercenary_power_level_unbalance",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = BuffUtils.get_buff_template("power_level_unbalance", "adventure").buffs[1].multiplier,
-			},
-		},
-		buffs = {
-			"power_level_unbalance",
-		},
 	},
 	{
 		description = "markus_placeholder",

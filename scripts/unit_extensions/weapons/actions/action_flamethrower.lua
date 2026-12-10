@@ -134,7 +134,7 @@ ActionFlamethrower.client_owner_post_update = function (self, dt, t, world, can_
 			end
 		end
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, current_action.overcharge_type)
 
 		self.overcharge_timer = 0
 	end

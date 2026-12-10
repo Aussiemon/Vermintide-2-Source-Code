@@ -602,36 +602,36 @@ SpreadTemplates.bow = {
 SpreadTemplates.bounty_hunter_shotgun = {
 	continuous = {
 		still = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 		moving = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 		crouch_still = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 		crouch_moving = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 		zoomed_still = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 		zoomed_moving = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 		zoomed_crouch_still = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 		zoomed_crouch_moving = {
-			max_pitch = 6,
-			max_yaw = 20,
+			max_pitch = 8,
+			max_yaw = 60,
 		},
 	},
 	immediate = {

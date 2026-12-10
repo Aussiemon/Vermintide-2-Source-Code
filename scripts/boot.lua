@@ -361,12 +361,6 @@ Boot.booting_update = function (self, dt)
 			if package_name then
 				Managers.package:load(package_name, "boot", nil, true)
 			end
-
-			local platform_specific_package_name = dlc.platform_specific
-
-			if platform_specific_package_name then
-				Managers.package:load(platform_specific_package_name, "boot", nil, true)
-			end
 		end
 
 		local require_start = os.clock()
@@ -797,6 +791,10 @@ Boot.game_update = function (self, real_world_dt)
 	end
 
 	if IS_WINDOWS then
+		if GameSettingsDevelopment.use_offline_backend then
+			Managers.rest_transport:update(true, dt, t)
+		end
+
 		Managers.curl:update(true)
 		Managers.irc:update(dt)
 		Managers.twitch:update(dt, t)
@@ -1573,6 +1571,18 @@ Game._init_managers = function (self)
 
 		if rawget(_G, "Steam") then
 			Managers.steam = SteamManager:new()
+		end
+
+		if GameSettingsDevelopment.use_offline_backend then
+			if not Managers.rest_transport_offline then
+				require("scripts/managers/rest_transport_offline/rest_transport_manager_offline")
+
+				local offline_backend = require("scripts/managers/rest_transport_offline/offline_backend_playfab")
+
+				Managers.rest_transport_offline = RestTransportManagerOffline:new(offline_backend.endpoints)
+			end
+
+			Managers.rest_transport = Managers.rest_transport_offline
 		end
 	elseif IS_XB1 then
 		Managers.xbox_events = XboxEventManager:new()

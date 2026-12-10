@@ -37,7 +37,6 @@ PackageChunkPackages = {
 	"resource_packages/dlcs/mutators_batch_03",
 	"resource_packages/dlcs/mutators_batch_04",
 	"resource_packages/dlcs/morris",
-	"resource_packages/dlcs/morris_platform_specific",
 	"resource_packages/dlcs/lake",
 	"resource_packages/dlcs/bowler",
 	"resource_packages/dlcs/quick_play_preferences",

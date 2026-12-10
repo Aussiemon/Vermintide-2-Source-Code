@@ -394,6 +394,14 @@ GenericHealthExtension.add_damage = function (self, attacker_unit, damage_amount
 		buff_extension:trigger_procs("on_damage_taken", attacker_unit, damage_amount, damage_type, attack_type)
 	end
 
+	if buff_extension and damage_amount > 0 and damage_source_name ~= "temporary_health_degen" then
+		local is_enemy = Managers.state.side:is_enemy(source_attacker_unit, unit)
+
+		if is_enemy then
+			buff_extension:trigger_procs("on_damage_taken_from_enemy", attacker_unit, damage_amount, damage_type, attack_type)
+		end
+	end
+
 	self:_sync_out_damage(attacker_unit, unit_id, is_level_unit, source_attacker_unit, damage_amount, hit_zone_name, damage_type, hit_position, damage_direction, damage_source_name, hit_ragdoll_actor, hit_react_type, is_critical_strike, added_dot, first_hit, total_hits, attack_type, backstab_multiplier, target_index)
 end
 

@@ -183,7 +183,8 @@ WeaponProperties.buff_templates = {
 	properties_ability_cooldown_reduction = {
 		buffs = {
 			{
-				stat_buff = "activated_cooldown",
+				apply_buff_func = "add_modify_ability_max_cooldown",
+				remove_buff_func = "remove_modify_ability_max_cooldown",
 			},
 		},
 	},

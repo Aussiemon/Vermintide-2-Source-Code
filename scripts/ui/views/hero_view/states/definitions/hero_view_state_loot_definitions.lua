@@ -1478,6 +1478,20 @@ local function create_loot_widget(index, size)
 					return item.data.item_type ~= "weapon_skin" and WeaponSkins.default_skins[item.key] ~= item_skin
 				end
 			end,
+			content_change_function = function (runtime_content, runtime_style, new_value)
+				local item = runtime_content.item
+				local skin = item and WeaponSkins.skins[item.skin]
+				local material_settings_name = skin and skin.material_settings_name
+				local material_settings = MaterialSettingsTemplates[material_settings_name]
+				local color = material_settings and (material_settings.rune_emissive_color or material_settings.color_glow_high) or Colors.get_table("promo", true)
+				local max = math.max(color.x or color[1], color.y or color[2], color.z or color[3])
+				local style_color = runtime_style.color
+
+				style_color[1] = 255
+				style_color[2] = 255 * (color.x or color[1]) / max
+				style_color[3] = 255 * (color.y or color[2]) / max
+				style_color[4] = 255 * (color.z or color[3]) / max
+			end,
 		},
 		{
 			pass_type = "texture_frame",
@@ -2032,7 +2046,12 @@ local function create_loot_widget(index, size)
 				-12,
 				16,
 			},
-			color = Colors.get_color_table_with_alpha("promo", 255),
+			color = {
+				255,
+				255,
+				255,
+				255,
+			},
 		},
 		item_icon = {
 			size = texture_size,

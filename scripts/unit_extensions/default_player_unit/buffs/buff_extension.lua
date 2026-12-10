@@ -1037,6 +1037,11 @@ BuffExtension._remove_sub_buff = function (self, buff, index, buff_extension_fun
 				local stack_buff = buff_stacks[i]
 				local start_time = t
 				local duration = stack_buff.duration
+
+				if template.refresh_other_stacks_on_remove_duration then
+					duration = template.refresh_other_stacks_on_remove_duration
+				end
+
 				local end_time = duration and start_time + duration
 
 				self:_refresh_duration(stack_buff, start_time, duration, end_time, buff_extension_function_params, template)
@@ -1279,6 +1284,12 @@ BuffExtension.num_buff_type = function (self, buff_type)
 	end
 
 	return num_buff_type
+end
+
+BuffExtension.has_proc_listeners = function (self, event)
+	local event_buffs = self._event_buffs[event]
+
+	return event_buffs and not table.is_empty(event_buffs)
 end
 
 BuffExtension.has_procced = function (self, proc_chance, key)

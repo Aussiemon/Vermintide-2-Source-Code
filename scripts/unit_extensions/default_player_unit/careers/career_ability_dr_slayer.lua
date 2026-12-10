@@ -213,6 +213,11 @@ CareerAbilityDRSlayer._do_common_stuff = function (self)
 		buffs[#buffs + 1] = "bardin_slayer_activated_ability_movement"
 	end
 
+	if talent_extension:has_talent("bardin_slayer_crit_on_cast") then
+		buffs[#buffs + 1] = "bardin_slayer_crit_on_any_ability_buff"
+		buffs[#buffs + 1] = "bardin_slayer_crit_on_any_ability_buff"
+	end
+
 	local unit_object_id = network_manager:unit_game_object_id(owner_unit)
 
 	if is_server then
@@ -249,7 +254,6 @@ CareerAbilityDRSlayer._do_common_stuff = function (self)
 		end
 	end
 
-	career_extension:start_activated_ability_cooldown()
 	self:_play_vo()
 end
 
@@ -282,6 +286,26 @@ CareerAbilityDRSlayer._do_stomp = function (self, t)
 		first_person_extension:play_unit_sound_event("Play_career_ability_bardin_slayer_impact", owner_unit, 0, true)
 		first_person_extension:play_camera_effect_sequence("leap_stomp", t)
 	end
+
+	local buff_extension = ScriptUnit.has_extension(owner_unit, "buff_system")
+	local double_buff = buff_extension:get_buff_type("bardin_slayer_activated_ability_leap_double")
+	local has_double_talent = talent_extension:has_talent("bardin_slayer_activated_ability_leap_damage")
+
+	if has_double_talent then
+		local consume_ability = double_buff or not has_double_talent
+
+		if consume_ability then
+			if double_buff then
+				double_buff.aborted = true
+
+				buff_extension:remove_buff(double_buff.id)
+			end
+
+			career_extension:set_abilities_always_usable(false, "bardin_slayer_activated_ability_leap_double")
+		end
+	end
+
+	career_extension:start_activated_ability_cooldown()
 end
 
 CareerAbilityDRSlayer._do_leap = function (self)
@@ -304,6 +328,8 @@ CareerAbilityDRSlayer._do_leap = function (self)
 	local career_extension = self._career_extension
 	local talent_extension = self._talent_extension
 	local locomotion_extension = self._locomotion_extension
+	local is_server = self._is_server
+	local bot_player = self._bot_player
 
 	locomotion_extension:set_external_velocity_enabled(false)
 	status_extension:reset_move_speed_multiplier()
@@ -314,7 +340,7 @@ CareerAbilityDRSlayer._do_leap = function (self)
 
 		local unit_id = network_manager:unit_game_object_id(owner_unit)
 
-		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 
 	local physics_world = World.get_data(world, "physics_world")
@@ -343,6 +369,8 @@ CareerAbilityDRSlayer._do_leap = function (self)
 				self._uninterruptible_buff_id = buff_extension:add_buff("bardin_slayer_passive_uninterruptible_leap")
 			end,
 			finished = function (this, aborted, final_position)
+				self:_leap_end()
+
 				local unit_3p = this.unit
 				local player = this.player
 
@@ -367,7 +395,7 @@ CareerAbilityDRSlayer._do_leap = function (self)
 
 					local unit_id = network_manager:unit_game_object_id(unit_3p)
 
-					network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+					network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 				end
 
 				local buff_extension = ScriptUnit.has_extension(unit_3p, "buff_system")
@@ -380,6 +408,41 @@ CareerAbilityDRSlayer._do_leap = function (self)
 			end,
 		},
 	}
+
+	local buff_extension = ScriptUnit.has_extension(owner_unit, "buff_system")
+	local double_buff = buff_extension:get_buff_type("bardin_slayer_activated_ability_leap_double")
+	local has_double_talent = talent_extension:has_talent("bardin_slayer_activated_ability_leap_damage")
+
+	if has_double_talent then
+		if ALIVE[owner_unit] and not double_buff then
+			buff_extension:add_buff("bardin_slayer_activated_ability_leap_double_kill_checker")
+		end
+
+		local consume_ability = double_buff or not has_double_talent
+
+		if consume_ability then
+			if double_buff then
+				double_buff.aborted = true
+
+				buff_extension:remove_buff(double_buff.id)
+			end
+
+			career_extension:start_activated_ability_cooldown()
+			career_extension:set_abilities_always_usable(false, "bardin_slayer_activated_ability_leap_double")
+		end
+	else
+		career_extension:start_activated_ability_cooldown()
+	end
+end
+
+CareerAbilityDRSlayer._leap_end = function (self)
+	local owner_unit = self._owner_unit
+	local buff_extension = ScriptUnit.has_extension(owner_unit, "buff_system")
+	local check_for_kill_buff = buff_extension:get_buff_type("bardin_slayer_activated_ability_leap_double_kill_checker")
+
+	if check_for_kill_buff then
+		buff_extension:remove_buff(check_for_kill_buff.id)
+	end
 end
 
 CareerAbilityDRSlayer._play_vo = function (self)

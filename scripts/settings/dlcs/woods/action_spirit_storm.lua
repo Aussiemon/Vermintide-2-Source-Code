@@ -88,7 +88,7 @@ ActionSpiritStorm.fire = function (self, reason)
 			overcharge = 0
 		end
 
-		self.overcharge_extension:add_charge(overcharge)
+		self.overcharge_extension:add_charge(overcharge, nil, current_action.overcharge_type)
 	end
 
 	local fire_sound_event = self.current_action.fire_sound_event

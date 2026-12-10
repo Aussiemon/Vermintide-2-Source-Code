@@ -117,12 +117,30 @@ CommonPopupSettings.shovel = {
 }
 CommonPopupSettings.anniversary = {
 	background_texture = "event_upsell_anniversary",
-	body_text = "popup_active_event_flavour_text",
+	body_text = "popup_anniversary_active_event_flavour_text",
 	button_text = "menu_close",
 	class_name = "ActiveEventPopup",
 	definitions_path = "scripts/ui/active_event/active_event_popup_definitions",
 	event_name = "Anniversary",
 	popup_type = "active_event",
+	background_color = {
+		255,
+		200,
+		200,
+		200,
+	},
+	logo_data = {
+		logo_texture = "anniversary_logo",
+		size = {
+			390,
+			45,
+		},
+		offset = {
+			-195,
+			-170,
+			1,
+		},
+	},
 	action_buttons = {
 		{
 			button_text = "popup_button_open_store_event_tab",
@@ -177,7 +195,7 @@ CommonPopupSettings.anniversary = {
 }
 CommonPopupSettings.geheimnisnacht = {
 	background_texture = "event_upsell_geheimnisnacht",
-	body_text = "popup_active_event_flavour_text",
+	body_text = "popup_geheimnisnacht_active_event_flavour_text",
 	button_text = "menu_close",
 	class_name = "ActiveEventPopup",
 	definitions_path = "scripts/ui/active_event/active_event_popup_definitions",
@@ -186,12 +204,12 @@ CommonPopupSettings.geheimnisnacht = {
 	logo_data = {
 		logo_texture = "geheimnisnacht_logo",
 		size = {
-			418.59999999999997,
-			275.79999999999995,
+			390,
+			101,
 		},
 		offset = {
-			-209.29999999999998,
-			-275.79999999999995,
+			-195,
+			-220,
 			1,
 		},
 	},
@@ -258,22 +276,36 @@ CommonPopupSettings.geheimnisnacht = {
 }
 CommonPopupSettings.gotwf = {
 	background_texture = "event_upsell_gotwf",
-	body_text = "popup_active_event_flavour_text",
+	body_text = "popup_gotwf_active_event_flavour_text",
 	button_text = "menu_close",
 	class_name = "ActiveEventPopup",
 	definitions_path = "scripts/ui/active_event/active_event_popup_definitions",
 	event_name = "Gifts of the Wolf Father",
 	popup_type = "active_event",
+	logo_data = {
+		logo_texture = "gotwf_logo",
+		size = {
+			443,
+			81,
+		},
+		offset = {
+			-221.5,
+			-210,
+			1,
+		},
+	},
 	action_buttons = {
 		{
-			button_text = "popup_button_open_store_event_tab",
+			button_text = "popup_button_open_calendar",
 			on_pressed = function ()
 				Managers.ui:handle_transition("hero_view_force", {
 					menu_state_name = "store",
 					use_fade = true,
 					menu_sub_state_name = {
-						"cosmetics",
-						"event",
+						layout_name = "gotwf_overview",
+						store_path = {
+							"featured",
+						},
 					},
 				})
 			end,
@@ -285,10 +317,8 @@ CommonPopupSettings.gotwf = {
 					menu_state_name = "store",
 					use_fade = true,
 					menu_sub_state_name = {
-						layout_name = "gotwf_overview",
-						store_path = {
-							"featured",
-						},
+						"cosmetics",
+						"event",
 					},
 				})
 			end,
@@ -322,6 +352,23 @@ CommonPopupSettings.default_event = {
 				})
 			end,
 		},
+		{
+			button_text = "popup_button_open_weekly_challenges",
+			on_pressed = function ()
+				Managers.ui:handle_transition("hero_view_force", {
+					menu_state_name = "achievements",
+					use_fade = true,
+					menu_sub_state_name = {
+						{
+							layout_name = "quest",
+						},
+						{
+							tab_index = 2,
+						},
+					},
+				})
+			end,
+		},
 	},
 	input_desc = {
 		actions = {
@@ -335,12 +382,24 @@ CommonPopupSettings.default_event = {
 }
 CommonPopupSettings.skulls = {
 	background_texture = "event_upsell_skulls",
-	body_text = "popup_active_event_flavour_text",
+	body_text = "popup_skulls_active_event_flavour_text",
 	button_text = "menu_close",
 	class_name = "ActiveEventPopup",
 	definitions_path = "scripts/ui/active_event/active_event_popup_definitions",
 	event_name = "Skulls",
 	popup_type = "active_event",
+	logo_data = {
+		logo_texture = "skulls_logo",
+		size = {
+			390,
+			122,
+		},
+		offset = {
+			-195,
+			-237,
+			1,
+		},
+	},
 	action_buttons = {
 		{
 			button_text = "popup_button_open_store_event_tab",
@@ -379,6 +438,84 @@ CommonPopupSettings.skulls = {
 					menu_state_name = "play",
 					menu_sub_state_name = "adventure",
 					use_fade = true,
+				})
+			end,
+		},
+	},
+	input_desc = {
+		actions = {
+			{
+				description_text = "menu_close",
+				input_action = "back",
+				priority = 1,
+			},
+		},
+	},
+}
+CommonPopupSettings.dwarf_fest = {
+	background_texture = "event_upsell_dwarf_fest",
+	body_text = "popup_dwarffest_active_event_flavour_text",
+	button_text = "menu_close",
+	class_name = "ActiveEventPopup",
+	definitions_path = "scripts/ui/active_event/active_event_popup_definitions",
+	event_name = "Feast of Grimnir",
+	popup_type = "active_event",
+	background_color = {
+		255,
+		200,
+		200,
+		200,
+	},
+	logo_data = {
+		logo_texture = "dwarf_fest_logo",
+		size = {
+			300,
+			125.39999999999999,
+		},
+		offset = {
+			-150,
+			-250,
+			1,
+		},
+	},
+	action_buttons = {
+		{
+			button_text = "popup_button_open_mission_selection_event_tab",
+			on_pressed = function ()
+				Managers.ui:handle_transition("start_game_view_force", {
+					menu_state_name = "play",
+					menu_sub_state_name = "event",
+					use_fade = true,
+				})
+			end,
+		},
+		{
+			button_text = "popup_button_open_weekly_challenges",
+			on_pressed = function ()
+				Managers.ui:handle_transition("hero_view_force", {
+					menu_state_name = "achievements",
+					use_fade = true,
+					menu_sub_state_name = {
+						{
+							layout_name = "quest",
+						},
+						{
+							tab_index = 3,
+						},
+					},
+				})
+			end,
+		},
+		{
+			button_text = "popup_button_open_store_event_tab",
+			on_pressed = function ()
+				Managers.ui:handle_transition("hero_view_force", {
+					menu_state_name = "store",
+					use_fade = true,
+					menu_sub_state_name = {
+						"cosmetics",
+						"event",
+					},
 				})
 			end,
 		},

@@ -8,6 +8,7 @@ ActionCareerWHBountyhunter.init = function (self, world, item_name, is_server, o
 	self.career_extension = ScriptUnit.extension(owner_unit, "career_system")
 	self.inventory_extension = ScriptUnit.extension(owner_unit, "inventory_system")
 	self.talent_extension = ScriptUnit.extension(owner_unit, "talent_system")
+	self.buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
 end
 
 ActionCareerWHBountyhunter.client_owner_start_action = function (self, new_action, t, chain_action_data, power_level, action_init_data)
@@ -26,7 +27,10 @@ ActionCareerWHBountyhunter.client_owner_start_action = function (self, new_actio
 		action_init_data.lower_barrel = "shotgun"
 	end
 
-	self.career_extension:reduce_activated_ability_cooldown_percent(-1)
+	if not talent_extension:has_talent("victor_bountyhunter_activated_ability_blast_shotgun") then
+		self.career_extension:reduce_activated_ability_cooldown_percent(-1)
+	end
+
 	ActionCareerWHBountyhunter.super.client_owner_start_action(self, new_action, t, chain_action_data, power_level, action_init_data)
 	self:_play_vo()
 
@@ -38,7 +42,47 @@ ActionCareerWHBountyhunter.client_owner_start_action = function (self, new_actio
 end
 
 ActionCareerWHBountyhunter.client_owner_post_update = function (self, dt, ...)
-	if self.start_activated_ability_cooldown_t then
+	local career_extension = self.career_extension
+	local buff_extension = self.buff_extension
+	local talent_extension = self.talent_extension
+	local double_buff = buff_extension:get_buff_type("victor_bountyhunter_activated_ability_blast_shotgun_double_buff")
+	local blocker_buff = buff_extension:get_buff_type("victor_bountyhunter_activated_ability_double_buff_blocker")
+	local has_double_talent = talent_extension:has_talent("victor_bountyhunter_activated_ability_blast_shotgun")
+	local is_recast = double_buff or not has_double_talent or blocker_buff
+
+	if has_double_talent then
+		if self.start_activated_ability_cooldown_t then
+			self.start_activated_ability_cooldown_t = self.start_activated_ability_cooldown_t - dt
+
+			if self.start_activated_ability_cooldown_t <= 0 then
+				if is_recast then
+					if double_buff then
+						double_buff.aborted = true
+
+						buff_extension:remove_buff(double_buff.id)
+					end
+
+					career_extension:set_abilities_always_usable(false, "victor_bountyhunter_activated_ability_blast_shotgun_double_buff")
+					self.career_extension:start_activated_ability_cooldown()
+
+					self.start_activated_ability_cooldown_t = nil
+
+					if blocker_buff then
+						buff_extension:remove_buff(blocker_buff.id)
+					end
+				else
+					buff_extension:add_buff("victor_bountyhunter_activated_ability_blast_shotgun_double_buff")
+					career_extension:set_abilities_always_usable(true, "victor_bountyhunter_activated_ability_blast_shotgun_double_buff")
+
+					local ignore_ability_readiness = true
+
+					self.career_extension:start_activated_ability_cooldown(1, 0, 0, ignore_ability_readiness)
+
+					self.start_activated_ability_cooldown_t = nil
+				end
+			end
+		end
+	elseif self.start_activated_ability_cooldown_t then
 		self.start_activated_ability_cooldown_t = self.start_activated_ability_cooldown_t - dt
 
 		if self.start_activated_ability_cooldown_t <= 0 then

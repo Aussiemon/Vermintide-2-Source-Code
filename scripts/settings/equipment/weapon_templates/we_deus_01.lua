@@ -95,6 +95,76 @@ weapon_template.actions = {
 				restore_function = math.ease_out_quad,
 			},
 		},
+		shoot_special_charged = {
+			ammo_usage = 0,
+			anim_end_event = "to_unzoom",
+			anim_event = "attack_shoot",
+			anim_event_last_ammo = "attack_shoot",
+			anim_time_scale = 1.25,
+			apply_recoil = true,
+			charge_value = "zoomed_arrow_hit",
+			drain_amount = 6,
+			fire_sound_event = "player_combat_weapon_we_deus_01_fire_heavy",
+			hold_input = "action_two_hold",
+			kind = "bow_energy",
+			minimum_hold_time = 0.4,
+			reset_aim_on_attack = true,
+			scale_total_time_on_mastercrafted = true,
+			speed = 16000,
+			total_time = 0.6,
+			weapon_action_hand = "left",
+			anim_end_event_condition_func = function (unit, end_reason)
+				return end_reason ~= "new_interupting_action"
+			end,
+			allowed_chain_actions = {
+				{
+					action = "action_wield",
+					input = "action_wield",
+					start_time = 0.5,
+					sub_action = "default",
+				},
+				{
+					action = "action_one",
+					input = "action_one",
+					release_required = "action_two_hold",
+					start_time = 0.25,
+					sub_action = "default",
+				},
+				{
+					action = "action_two",
+					input = "action_two_hold",
+					start_time = 0.55,
+					sub_action = "default",
+					end_time = math.huge,
+				},
+				{
+					action = "weapon_reload",
+					input = "weapon_reload",
+					start_time = 0.55,
+					sub_action = "default",
+				},
+			},
+			enter_function = function (attacker_unit, input_extension)
+				input_extension:clear_input_buffer()
+
+				return input_extension:reset_release_input()
+			end,
+			projectile_info = Projectiles.we_deus_01,
+			impact_data = {
+				damage_profile = "we_deus_01_special_charged",
+			},
+			alert_sound_range_fire = ALERT_SOUND_RANGE_FIRE,
+			alert_sound_range_hit = ALERT_SOUND_RANGE_HIT,
+			chain_condition_func = check_energy_condition_func,
+			recoil_settings = {
+				climb_duration = 0.1,
+				horizontal_climb = -0.5,
+				restore_duration = 0.2,
+				vertical_climb = -1.5,
+				climb_function = math.easeInCubic,
+				restore_function = math.ease_out_quad,
+			},
+		},
 		shoot_charged = {
 			ammo_usage = 0,
 			anim_end_event = "to_unzoom",
@@ -166,76 +236,6 @@ weapon_template.actions = {
 				restore_function = math.ease_out_quad,
 			},
 		},
-		shoot_special_charged = {
-			ammo_usage = 0,
-			anim_end_event = "to_unzoom",
-			anim_event = "attack_shoot",
-			anim_event_last_ammo = "attack_shoot",
-			anim_time_scale = 1.25,
-			apply_recoil = true,
-			charge_value = "zoomed_arrow_hit",
-			drain_amount = 6,
-			fire_sound_event = "player_combat_weapon_we_deus_01_fire_heavy",
-			hold_input = "action_two_hold",
-			kind = "bow_energy",
-			minimum_hold_time = 0.4,
-			reset_aim_on_attack = true,
-			scale_total_time_on_mastercrafted = true,
-			speed = 16000,
-			total_time = 0.6,
-			weapon_action_hand = "left",
-			anim_end_event_condition_func = function (unit, end_reason)
-				return end_reason ~= "new_interupting_action"
-			end,
-			allowed_chain_actions = {
-				{
-					action = "action_wield",
-					input = "action_wield",
-					start_time = 0.5,
-					sub_action = "default",
-				},
-				{
-					action = "action_one",
-					input = "action_one",
-					release_required = "action_two_hold",
-					start_time = 0.25,
-					sub_action = "default",
-				},
-				{
-					action = "action_two",
-					input = "action_two_hold",
-					start_time = 0.55,
-					sub_action = "default",
-					end_time = math.huge,
-				},
-				{
-					action = "weapon_reload",
-					input = "weapon_reload",
-					start_time = 0.55,
-					sub_action = "default",
-				},
-			},
-			enter_function = function (attacker_unit, input_extension)
-				input_extension:clear_input_buffer()
-
-				return input_extension:reset_release_input()
-			end,
-			projectile_info = Projectiles.we_deus_01,
-			impact_data = {
-				damage_profile = "we_deus_01_special_charged",
-			},
-			alert_sound_range_fire = ALERT_SOUND_RANGE_FIRE,
-			alert_sound_range_hit = ALERT_SOUND_RANGE_HIT,
-			chain_condition_func = check_energy_condition_func,
-			recoil_settings = {
-				climb_duration = 0.1,
-				horizontal_climb = -0.5,
-				restore_duration = 0.2,
-				vertical_climb = -1.5,
-				climb_function = math.easeInCubic,
-				restore_function = math.ease_out_quad,
-			},
-		},
 	},
 	action_two = {
 		default = {
@@ -250,7 +250,7 @@ weapon_template.actions = {
 			ammo_usage = 0,
 			anim_end_event = "draw_cancel",
 			anim_event = "draw_bow",
-			anim_time_scale = 1.25,
+			anim_time_scale = 1,
 			charge_time = 0.5,
 			default_zoom = "zoom_in_trueflight",
 			drain_rate = 0,

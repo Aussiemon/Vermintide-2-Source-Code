@@ -499,7 +499,7 @@ RespawnHandler._respawn_player = function (self, player, profile_index, career_i
 	local unit_id = network_manager:unit_game_object_id(unit)
 	local respawn_unit_id = network_manager:level_object_id(respawn_unit)
 
-	network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.ready_for_assisted_respawn, true, unit_id, respawn_unit_id)
+	network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.ready_for_assisted_respawn, true, unit_id, respawn_unit_id, false)
 	network_manager.network_transmit:send_rpc_server("rpc_respawn_confirmed", player:local_player_id())
 end
 

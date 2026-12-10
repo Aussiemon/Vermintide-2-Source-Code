@@ -22,12 +22,12 @@ settings.default_items = {
 	bw_ghost_scythe = {
 		description = "description_default_bw_ghost_scythe",
 		display_name = "bw_ghost_scythe_blacksmith_name",
-		inventory_icon = "icon_wpn_bw_ghost_scythe_01",
+		inventory_icon = "icon_bw_ghost_scythe_skin_01",
 	},
 	bw_necromancy_staff = {
 		description = "description_default_bw_necromancy_staff",
 		display_name = "bw_necromancy_staff_blacksmith_name",
-		inventory_icon = "icon_wpn_bw_necromancy_staff_01",
+		inventory_icon = "icon_bw_necromancy_staff_skin_01",
 	},
 }
 settings.damage_profile_template_files_names = {

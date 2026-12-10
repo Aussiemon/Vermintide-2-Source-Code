@@ -21,11 +21,13 @@ ImguiManager.init = function (self)
 	self._input_stack = 0
 
 	for _, config in pairs(ImguiConfigurationSettings) do
-		require(config.file)
+		if not config.disabled then
+			require(config.file)
 
-		local class_object = _G[config.class]
+			local class_object = _G[config.class]
 
-		self:add_gui(class_object, config.category, config.name)
+			self:add_gui(class_object, config.category, config.name)
+		end
 	end
 
 	self:_load_settings()

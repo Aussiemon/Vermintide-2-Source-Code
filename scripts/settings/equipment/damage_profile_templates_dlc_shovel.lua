@@ -1,5 +1,19 @@
 ﻿-- chunkname: @scripts/settings/equipment/damage_profile_templates_dlc_shovel.lua
 
+local drop_off_ranges = {
+	shotgun_dropoff_ranges = {
+		dropoff_end = 15,
+		dropoff_start = 8,
+	},
+	sniper_dropoff_ranges = {
+		dropoff_end = 50,
+		dropoff_start = 30,
+	},
+	carbine_dropoff_ranges = {
+		dropoff_end = 30,
+		dropoff_start = 15,
+	},
+}
 local damage_templates = {
 	heavy_slashing_linesman_scythe = {
 		charge_value = "heavy_attack",
@@ -893,7 +907,7 @@ local damage_templates = {
 				attack = 0.1,
 				impact = 0.1,
 			},
-			range_modifier_settings = shotgun_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.shotgun_dropoff_ranges,
 		},
 	},
 	curse_on_hit = {
@@ -929,7 +943,7 @@ local damage_templates = {
 				attack = 0.1,
 				impact = 0.1,
 			},
-			range_modifier_settings = shotgun_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.shotgun_dropoff_ranges,
 		},
 	},
 	trapped_soul = {
@@ -989,7 +1003,7 @@ local damage_templates = {
 				attack = 0.17,
 				impact = 0.25,
 			},
-			range_modifier_settings = shotgun_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.shotgun_dropoff_ranges,
 		},
 	},
 	scythe_discharge = {
@@ -1145,7 +1159,7 @@ local damage_templates = {
 				attack = 0.025,
 				impact = 0.05,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	necro_staff_beam_0 = {
@@ -1205,7 +1219,7 @@ local damage_templates = {
 				attack = 0.025,
 				impact = 0.05,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	necro_staff_beam_1 = {
@@ -1265,7 +1279,7 @@ local damage_templates = {
 				attack = 0.025,
 				impact = 0.05,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	necro_staff_beam_2 = {
@@ -1325,7 +1339,7 @@ local damage_templates = {
 				attack = 0.025,
 				impact = 0.05,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	necro_staff_beam_3 = {
@@ -1385,7 +1399,7 @@ local damage_templates = {
 				attack = 0.025,
 				impact = 0.05,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	skull_detonation = {
@@ -1600,7 +1614,7 @@ local damage_templates = {
 				attack = 0.24,
 				impact = 0.25,
 			},
-			range_modifier_settings = carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 		targets = {
 			{
@@ -1614,7 +1628,7 @@ local damage_templates = {
 					attack = 0.16,
 					impact = 0.25,
 				},
-				range_modifier_settings = carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 			},
 			{
 				attack_template = "fireball",
@@ -1627,7 +1641,7 @@ local damage_templates = {
 					attack = 0.08,
 					impact = 0.25,
 				},
-				range_modifier_settings = carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 			},
 			{
 				attack_template = "fireball",
@@ -1640,7 +1654,7 @@ local damage_templates = {
 					attack = 0.06,
 					impact = 0.22,
 				},
-				range_modifier_settings = carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 			},
 			{
 				attack_template = "fireball",
@@ -1653,7 +1667,7 @@ local damage_templates = {
 					attack = 0.08,
 					impact = 0.18,
 				},
-				range_modifier_settings = carbine_dropoff_ranges,
+				range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 			},
 		},
 	},
@@ -1770,7 +1784,7 @@ local damage_templates = {
 				attack = 0.01,
 				impact = 0.05,
 			},
-			range_modifier_settings = carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	sienna_necromancer_4_3_dot_damage = {
@@ -1880,7 +1894,7 @@ local damage_templates = {
 				attack = 0.9,
 				impact = 0.5,
 			},
-			range_modifier_settings = sniper_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.sniper_dropoff_ranges,
 		},
 	},
 	necromancer_ability_spawn_stagger = {

@@ -233,7 +233,7 @@ StateLoadingRestartNetwork.update = function (self, dt, t)
 
 	if self._has_invitation then
 		if Managers.invite:invites_handled() then
-			if not Managers.account:offline_mode() then
+			if not IS_CONSOLE or not Managers.account:offline_mode() then
 				local lobby_data = Managers.invite:get_invited_lobby_data()
 
 				if lobby_data then

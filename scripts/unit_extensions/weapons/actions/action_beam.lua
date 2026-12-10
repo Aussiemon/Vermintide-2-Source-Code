@@ -86,7 +86,7 @@ ActionBeam.client_owner_start_action = function (self, new_action, t, chain_acti
 	if overcharge_type then
 		local overcharge_amount = PlayerUnitStatusSettings.overcharge_values[overcharge_type]
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 	end
 
 	self.overcharge_target_hit = false
@@ -160,9 +160,9 @@ ActionBeam.client_owner_post_update = function (self, dt, t, world, can_damage)
 	self.overcharge_timer = self.overcharge_timer + dt
 
 	if self.overcharge_timer >= current_action.overcharge_interval then
-		local overcharge_amount = PlayerUnitStatusSettings.overcharge_values.charging
+		local overcharge_amount = PlayerUnitStatusSettings.overcharge_values.beam_staff_channel
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, "beam_staff_channel")
 
 		self._is_critical_strike = ActionUtils.is_critical_strike(owner_unit, current_action, t)
 		self.overcharge_timer = 0
@@ -286,7 +286,7 @@ ActionBeam.client_owner_post_update = function (self, dt, t, world, can_damage)
 									overcharge_amount = 0
 								end
 
-								self.overcharge_extension:add_charge(overcharge_amount * self.ramping_interval)
+								self.overcharge_extension:add_charge(overcharge_amount * self.ramping_interval, nil, current_action.overcharge_type)
 							end
 						end
 					end

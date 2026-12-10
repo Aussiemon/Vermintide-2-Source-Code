@@ -89,8 +89,9 @@ CareerAbilityBWUnchained._start_priming = function (self)
 		local world = self._world
 		local effect_name = self._priming_fx_name
 		local talent_extension = ScriptUnit.extension(self._owner_unit, "talent_system")
+		local required_talent = "sienna_unchained_activated_ability_fire_aura"
 
-		if talent_extension:has_talent("sienna_unchained_activated_ability_power_on_enemies_hit", "bright_wizard", true) then
+		if talent_extension:has_talent(required_talent, "bright_wizard", true) then
 			effect_name = "fx/chr_unchained_aoe_decal_large"
 		end
 
@@ -147,6 +148,21 @@ CareerAbilityBWUnchained._run_ability = function (self, new_initial_speed)
 	if is_server and bot_player or local_player then
 		local overcharge_extension = ScriptUnit.extension(owner_unit, "overcharge_system")
 
+		if talent_extension:has_talent("sienna_unchained_activated_ability_fire_aura") then
+			local overcharge, _, _ = overcharge_extension:current_overcharge_status()
+			local chunk_size = 6.4
+			local max_stacks = 5
+			local num_of_buffs = math.min(math.floor(overcharge / chunk_size), max_stacks)
+
+			for i = 1, num_of_buffs do
+				local buff_to_add = "sienna_unchained_activated_ability_power_on_overcharge_vented_buff"
+
+				buff_extension:add_buff(buff_to_add, {
+					attacker_unit = owner_unit,
+				})
+			end
+		end
+
 		overcharge_extension:reset()
 		career_extension:set_state("sienna_activate_unchained")
 	end
@@ -154,8 +170,9 @@ CareerAbilityBWUnchained._run_ability = function (self, new_initial_speed)
 	local rotation = Unit.local_rotation(owner_unit, 0)
 	local explosion_template_name = "explosion_bw_unchained_ability"
 	local scale = 1
+	local required_talent = "sienna_unchained_health_to_ult"
 
-	if talent_extension:has_talent("sienna_unchained_activated_ability_fire_aura") then
+	if talent_extension:has_talent(required_talent) then
 		explosion_template_name = "explosion_bw_unchained_ability_increased_radius"
 	end
 
@@ -228,7 +245,9 @@ CareerAbilityBWUnchained._run_ability = function (self, new_initial_speed)
 		end
 	end
 
-	if talent_extension:has_talent("sienna_unchained_activated_ability_power_on_enemies_hit") then
+	local required_talent = "sienna_unchained_activated_ability_fire_aura"
+
+	if talent_extension:has_talent(required_talent) then
 		local attack_type_id = NetworkLookup.buff_attack_types.ability
 		local attacker_unit_id = network_manager:unit_game_object_id(owner_unit)
 		local buff_weapon_type_id = NetworkLookup.buff_weapon_types["n/a"]

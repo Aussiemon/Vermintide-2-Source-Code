@@ -4344,19 +4344,35 @@ UIWidgets.create_ability_charges_widget = function (scenegraph_id, size, offset)
 					texture_id = "ability_charge_bg",
 				},
 				{
-					pass_type = "texture",
+					content_id = "ability_charge_active",
+					pass_type = "texture_uv",
 					style_id = "ability_charge_active",
-					texture_id = "ability_charge_active",
-					content_check_function = function (content, style)
-						return content.ready
+					content_change_function = function (content, style)
+						local p = content.parent.cooldown_remaining
+
+						style.texture_size[2] = p * (size[2] - 4)
+						style.saturated = content.parent.cooldown_remaining < 1
+						content.uvs[1][2] = 1 - p
 					end,
 				},
 			},
 		},
 		content = {
-			ability_charge_active = "hud_career_ability_charge_active",
 			ability_charge_bg = "hud_career_ability_charge_bg",
-			ready = false,
+			cooldown_remaining = 1,
+			ability_charge_active = {
+				texture_id = "hud_career_ability_charge_active",
+				uvs = {
+					{
+						0,
+						0,
+					},
+					{
+						1,
+						1,
+					},
+				},
+			},
 		},
 		style = {
 			ability_charge_bg = {

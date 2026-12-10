@@ -1262,7 +1262,7 @@ function flow_callback_set_flow_object_set_enabled(params)
 
 	if Managers.state.game_mode then
 		Managers.state.game_mode:flow_cb_set_flow_object_set_enabled(params.set, params.enabled)
-	else
+	elseif Managers.state.event then
 		Managers.state.event:trigger("set_flow_object_set_enabled", params.set, params.enabled)
 	end
 end

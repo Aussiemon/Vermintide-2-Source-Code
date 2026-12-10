@@ -486,6 +486,7 @@ end
 
 local FORCED_PERMANENT_DAMAGE_TYPES = {
 	death_explosion = true,
+	life_tap_permanent_health = true,
 }
 
 PlayerUnitHealthExtension.apply_client_predicted_damage = function (self, predicted_damage)
@@ -701,6 +702,14 @@ PlayerUnitHealthExtension.add_damage = function (self, attacker_unit, damage_amo
 
 	if damage_amount > 0 and damage_source_name ~= "temporary_health_degen" then
 		buff_extension:trigger_procs("on_damage_taken", attacker_unit, damage_amount, damage_type)
+	end
+
+	if damage_amount > 0 and damage_source_name ~= "temporary_health_degen" then
+		local is_enemy = Managers.state.side:is_enemy(source_attacker_unit, unit)
+
+		if is_enemy then
+			buff_extension:trigger_procs("on_damage_taken_from_enemy", attacker_unit, damage_amount, damage_type)
+		end
 	end
 
 	local min_health = buff_extension:has_buff_perk("ignore_death") and 1 or 0

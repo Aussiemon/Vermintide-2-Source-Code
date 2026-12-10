@@ -305,6 +305,14 @@ IngameUI.destroy = function (self)
 	printf("[IngameUI] destroy")
 end
 
+IngameUI.weaves_leaderboard_requirements_fulfilled = function (self)
+	if Managers.account:offline_mode() then
+		return false
+	end
+
+	return self:weaves_requirements_fulfilled()
+end
+
 IngameUI.weaves_requirements_fulfilled = function (self)
 	local current_mechanism = Managers.mechanism:current_mechanism_name()
 

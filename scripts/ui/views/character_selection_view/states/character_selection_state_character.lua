@@ -16,7 +16,7 @@ local animation_definitions = definitions.animation_definitions
 local scenegraph_definition = definitions.scenegraph_definition
 local NUM_PERKS = definitions.NUM_PERKS
 local DO_RELOAD = false
-local PERK_TEXT_AREA = 240
+local PERK_TEXT_AREA = 250
 local VIDEO_REFERENCE_NAME = "CharacterSelectionStateCharacter"
 
 CharacterSelectionStateCharacter = class(CharacterSelectionStateCharacter)

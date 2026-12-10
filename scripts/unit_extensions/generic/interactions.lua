@@ -2789,7 +2789,7 @@ InteractionDefinitions.active_event.client.can_interact = function (interactor_u
 	local live_events_interface = Managers.backend:get_interface("live_events")
 	local live_events = live_events_interface and live_events_interface:get_active_events()
 
-	return live_events and #live_events ~= 0
+	return true
 end
 
 InteractionDefinitions.active_event.client.hud_description = function (interactable_unit, data, config, fail_reason, interactor_unit)

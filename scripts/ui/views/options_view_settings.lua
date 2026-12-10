@@ -1031,6 +1031,46 @@ local gameplay_settings_definition = {
 		},
 	},
 	{
+		menu_setting_name = "menu_settings_timed_block_hud_preference",
+		setting_name = "timed_block_hud_preference",
+		tooltip_text = "tooltip_timed_block_hud_preference",
+		widget_type = "drop_down",
+		options = {
+			{
+				value = "has",
+				text = Localize("menu_settings_on"),
+			},
+			{
+				value = "never",
+				text = Localize("menu_settings_off"),
+			},
+			{
+				value = "always",
+				text = Localize("menu_settings_always_on"),
+			},
+		},
+	},
+	{
+		menu_setting_name = "menu_settings_timed_block_hud_style",
+		setting_name = "timed_block_hud_style",
+		tooltip_text = "tooltip_timed_block_hud_style",
+		widget_type = "drop_down",
+		options = {
+			{
+				value = "gold",
+				text = Localize("menu_settings_gold"),
+			},
+			{
+				value = "silver",
+				text = Localize("menu_settings_silver"),
+			},
+			{
+				value = "blue",
+				text = Localize("menu_settings_blue"),
+			},
+		},
+	},
+	{
 		setting_name = "persistent_ammo_counter",
 		widget_type = "stepper",
 		options = {

@@ -185,7 +185,13 @@ PlayFabHttpsCurl.MakePlayFabApiCall = function (url_path, request, auth_key, aut
 
 	PlayFabHttpsCurlData.active_requests[id] = request_data
 
-	curl_manager:post(full_url, json_request, headers, curl_callback, id, options)
+	if GameSettingsDevelopment.use_offline_backend then
+		local rest_manager = Managers.rest_transport
+
+		rest_manager:post(full_url, json_request, headers, curl_callback, id, "playfab")
+	else
+		curl_manager:post(full_url, json_request, headers, curl_callback, id, options)
+	end
 
 	PlayFabHttpsCurlData.request_id = id
 end

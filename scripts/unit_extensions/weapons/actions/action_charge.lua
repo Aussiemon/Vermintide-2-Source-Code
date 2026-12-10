@@ -98,6 +98,10 @@ ActionCharge.client_owner_start_action = function (self, new_action, t)
 
 		inventory_extension:set_loaded_projectile_override(loaded_projectile_settings)
 	end
+
+	if new_action.hold_input ~= "weapon_reload_hold" then
+		self.buff_extension:trigger_procs("on_charge_started")
+	end
 end
 
 ActionCharge._start_charge_sound = function (self)
@@ -207,9 +211,10 @@ ActionCharge.client_owner_post_update = function (self, dt, t, world, can_damage
 					overcharge_amount = PlayerUnitStatusSettings.overcharge_values.drakegun_charging
 				end
 
-				self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
+				local overcharge_added, spell_overcharge_modified = self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
+				local refundable_overcharge = spell_overcharge_modified and (overcharge_added or 0) or overcharge_amount
 
-				self.total_overcharge_added = self.total_overcharge_added + overcharge_amount
+				self.total_overcharge_added = self.total_overcharge_added + refundable_overcharge
 			end
 
 			self.overcharge_timer = 0

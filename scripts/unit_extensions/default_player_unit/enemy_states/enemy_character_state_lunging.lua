@@ -102,7 +102,7 @@ EnemyCharacterStateLunging.on_enter = function (self, unit, input, dt, context, 
 		local network_manager = Managers.state.network
 		local unit_id = network_manager:unit_game_object_id(unit)
 
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 end
 
@@ -145,7 +145,7 @@ EnemyCharacterStateLunging.on_exit = function (self, unit, input, dt, context, t
 		local network_manager = Managers.state.network
 		local unit_id = network_manager:unit_game_object_id(unit)
 
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 	end
 
 	if self._falling and next_state ~= "falling" then

@@ -797,8 +797,7 @@ EndViewStateScoreVSTabReport._start_level_up_reward_presentation = function (sel
 	local items = {}
 	local backend_items = Managers.backend:get_interface("items")
 
-	for i = 1, #level_up_rewards do
-		local level_up_reward = level_up_rewards[i]
+	for i, level_up_reward in pairs(level_up_rewards) do
 		local item
 		local backend_id = level_up_reward.backend_id
 

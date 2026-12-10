@@ -853,7 +853,7 @@ local view_settings = {
 			disable_for_mechanism = disable_for_mechanism_versus_disabled,
 		},
 		hotkey_weave_leaderboard = {
-			can_interact_func = "weaves_requirements_fulfilled",
+			can_interact_func = "weaves_leaderboard_requirements_fulfilled",
 			error_message = "matchmaking_ready_interaction_message_weave_leaderboard",
 			in_transition = "start_game_view_force",
 			in_transition_menu = "start_game_view",

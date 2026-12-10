@@ -129,7 +129,17 @@ PlayerUnitOverchargeExtension.reset = function (self)
 	end
 
 	self.lockout = false
-	self.overcharge_value = 0
+
+	local current_overcharge_value = self.overcharge_value
+	local new_overcharge_value = math.max(current_overcharge_value - 100, 0)
+
+	self:_check_overcharge_level_thresholds(new_overcharge_value)
+
+	local overcharge_lost = math.max(current_overcharge_value - new_overcharge_value, 0)
+
+	self._buff_extension:trigger_procs("on_overcharge_lost", overcharge_lost, self.max_value)
+
+	self.overcharge_value = new_overcharge_value
 	self.played_hit_overcharge_threshold = false
 	self.is_exploding = false
 
@@ -339,6 +349,16 @@ PlayerUnitOverchargeExtension.add_charge = function (self, overcharge_amount, ch
 
 	overcharge_amount = self._buff_extension:apply_buffs_to_value(overcharge_amount, "reduced_overcharge")
 
+	local stat_buff = PlayerUnitStatusSettings.overcharge_stat_buffs[overcharge_type]
+	local spell_overcharge_modified = false
+
+	if stat_buff then
+		local original_amount = overcharge_amount
+
+		overcharge_amount = buff_extension:apply_buffs_to_value(overcharge_amount, stat_buff)
+		spell_overcharge_modified = overcharge_amount ~= original_amount
+	end
+
 	if buff_extension and not self._ignored_overcharge_types[overcharge_type] then
 		overcharge_amount = overcharge_amount * buff_extension:apply_buffs_to_value(1, "ammo_used_multiplier")
 
@@ -358,11 +378,11 @@ PlayerUnitOverchargeExtension.add_charge = function (self, overcharge_amount, ch
 	end
 
 	if buff_extension:has_buff_perk("no_overcharge") then
-		return
+		return 0, spell_overcharge_modified
 	end
 
 	if buff_extension:has_buff_type("twitch_no_overcharge_no_ammo_reloads") then
-		return
+		return 0, spell_overcharge_modified
 	end
 
 	local critical_overcharge_margin = self.critical_overcharge_margin
@@ -387,6 +407,8 @@ PlayerUnitOverchargeExtension.add_charge = function (self, overcharge_amount, ch
 
 	self.time_when_overcharge_start_decreasing = Managers.time:time("game") + self.time_until_overcharge_decreases
 	self.overcharge_value = new_overcharge_value
+
+	return overcharge_gained, spell_overcharge_modified
 end
 
 PlayerUnitOverchargeExtension.remove_charge = function (self, overcharge_amount)

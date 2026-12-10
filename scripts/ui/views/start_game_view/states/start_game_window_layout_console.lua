@@ -26,6 +26,11 @@ local windows = {
 		ignore_alignment = true,
 		name = "additional_settings",
 	},
+	geheimnisnacht_map_list = {
+		class_name = "StartGameWindowGeheimnisnachtEventMapList",
+		ignore_alignment = true,
+		name = "geheimnisnacht_map_list",
+	},
 	mutator_overview = {
 		class_name = "StartGameWindowHeroicDeedOverviewConsole",
 		ignore_alignment = true,
@@ -105,6 +110,7 @@ local window_layouts = {
 			additional_settings = 4,
 			background = 2,
 			custom_game_overview = 3,
+			geheimnisnacht_map_list = 5,
 			panel = 1,
 		},
 		can_add_function = function (overview)
@@ -147,6 +153,7 @@ local window_layouts = {
 		sound_event_enter = "play_gui_lobby_button_00_custom",
 		windows = {
 			background = 2,
+			geheimnisnacht_map_list = 4,
 			panel = 1,
 			twitch_overview = 3,
 		},

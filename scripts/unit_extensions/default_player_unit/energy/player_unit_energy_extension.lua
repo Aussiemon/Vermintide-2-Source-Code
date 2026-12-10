@@ -118,6 +118,10 @@ PlayerUnitEnergyExtension.get_max = function (self)
 	return self._max_energy
 end
 
+PlayerUnitEnergyExtension.get_current = function (self)
+	return self._energy
+end
+
 PlayerUnitEnergyExtension.is_drainable = function (self)
 	local is_depleted = self:is_depleted()
 	local is_on_depletion_cooldown = self:is_on_depletion_cooldown()

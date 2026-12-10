@@ -906,6 +906,25 @@ local function create_illusion_button()
 					5,
 				},
 			},
+			swirl = {
+				horizontal_alignment = "center",
+				vertical_alignment = "center",
+				size = {
+					20,
+					20,
+				},
+				color = {
+					255,
+					0,
+					255,
+					255,
+				},
+				offset = {
+					0,
+					0,
+					10,
+				},
+			},
 		},
 		offset = {
 			0,

@@ -51,26 +51,26 @@ settings.default_items = {
 	we_1h_axe = {
 		description = "description_default_holly_weapons",
 		display_name = "display_name_default_we_1h_axe",
-		inventory_icon = "icon_we_1h_axe_01",
+		inventory_icon = "icon_we_1h_axe_skin_01",
 	},
 	bw_1h_crowbill = {
 		description = "description_default_holly_weapons",
 		display_name = "display_name_default_bw_1h_crowbill",
-		inventory_icon = "icon_bw_1h_crowbill_01",
+		inventory_icon = "icon_bw_1h_crowbill_skin_01",
 	},
 	wh_dual_wield_axe_falchion = {
 		description = "description_default_holly_weapons",
 		display_name = "display_name_default_wh_dual_wield_axe_falchion",
-		inventory_icon = "icon_wh_dual_wield_axe_falchion_01",
+		inventory_icon = "icon_wh_dual_wield_axe_falchion_skin_01",
 	},
 	dr_dual_wield_hammers = {
 		description = "description_default_holly_weapons",
 		display_name = "display_name_default_dr_dual_wield_hammers",
-		inventory_icon = "icon_dr_dual_wield_hammers_01",
+		inventory_icon = "icon_dr_dual_wield_hammers_skin_01",
 	},
 	es_dual_wield_hammer_sword = {
 		description = "description_default_holly_weapons",
 		display_name = "display_name_default_es_dual_wield_hammer_sword",
-		inventory_icon = "icon_es_dual_wield_hammer_sword_01",
+		inventory_icon = "icon_es_dual_wield_hammer_sword_skin_01",
 	},
 }

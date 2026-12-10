@@ -22,7 +22,7 @@ ScriptWorld.unpause = function (world)
 	World.set_data(world, "paused", false)
 end
 
-ScriptWorld.create_viewport = function (world, name, template, layer, position, rotation, add_shadow_cull_camera, force_no_scaling)
+ScriptWorld.create_viewport = function (world, name, template, layer, position, rotation, add_shadow_cull_camera, force_no_scaling, rect)
 	local viewports = World.get_data(world, "viewports")
 
 	fassert(viewports[name] == nil, "Viewport %q already exists", name)
@@ -41,7 +41,7 @@ ScriptWorld.create_viewport = function (world, name, template, layer, position, 
 
 	local splitscreen = Managers.splitscreen and Managers.splitscreen:active()
 
-	if splitscreen and not force_no_scaling then
+	if splitscreen and not force_no_scaling and not rect then
 		Viewport.set_data(viewport, "rect", {
 			SPLITSCREEN_OFFSET_X,
 			SPLITSCREEN_OFFSET_Y,
@@ -49,7 +49,7 @@ ScriptWorld.create_viewport = function (world, name, template, layer, position, 
 			SPLITSCREEN_HEIGHT,
 		})
 	else
-		Viewport.set_data(viewport, "rect", {
+		Viewport.set_data(viewport, "rect", rect or {
 			0,
 			0,
 			1,

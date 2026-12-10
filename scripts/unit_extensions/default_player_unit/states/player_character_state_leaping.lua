@@ -39,12 +39,7 @@ PlayerCharacterStateLeaping.on_enter = function (self, unit, input, dt, context,
 	CharacterStateHelper.look(input_extension, player.viewport_name, first_person_extension, status_extension, self.inventory_extension)
 	CharacterStateHelper.update_weapon_actions(t, unit, input_extension, inventory_extension, self.health_extension)
 	ScriptUnit.extension(unit, "whereabouts_system"):set_jumped()
-
-	if player and not player.remote and Managers.state.network:game() then
-		local go_id = Managers.state.unit_storage:go_id(self.unit)
-
-		Managers.state.network.network_transmit:send_rpc_server("rpc_leap_start", go_id)
-	end
+	status_extension:leap_start()
 
 	self._time_slided = 0
 	self._play_landing_event = true
@@ -61,13 +56,7 @@ PlayerCharacterStateLeaping.on_exit = function (self, unit, input, dt, context, 
 		ScriptUnit.extension(unit, "whereabouts_system"):set_no_landing()
 	end
 
-	local player = self.player
-
-	if player and not player.remote and Managers.state.network:game() then
-		local go_id = Managers.state.unit_storage:go_id(unit)
-
-		Managers.state.network.network_transmit:send_rpc_server("rpc_leap_finished", go_id)
-	end
+	self.status_extension:leap_finished()
 
 	if next_state and next_state ~= "falling" and Managers.state.network:game() then
 		CharacterStateHelper.play_animation_event(unit, "land_still")

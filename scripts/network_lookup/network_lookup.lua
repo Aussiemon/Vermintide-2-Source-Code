@@ -1090,6 +1090,7 @@ NetworkLookup.damage_types = {
 	"tower_wipe",
 	"belakor_arena_finish",
 	"life_tap",
+	"life_tap_permanent_health",
 	"volume_generic_dot",
 	"volume_insta_kill",
 	"inside_forbidden_tag_volume",

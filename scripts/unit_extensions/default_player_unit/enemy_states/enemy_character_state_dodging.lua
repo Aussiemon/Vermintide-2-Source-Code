@@ -87,7 +87,7 @@ EnemyCharacterStateDodging.on_exit = function (self, unit, input, dt, context, t
 			local unit_id = network_manager:unit_game_object_id(unit)
 
 			self._status_extension:set_is_dodging(false)
-			network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+			network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 		end
 	end
 end
@@ -240,7 +240,7 @@ EnemyCharacterStateDodging.start_dodge = function (self, unit, t)
 		local unit_id = network_manager:unit_game_object_id(unit)
 
 		self._status_extension:set_is_dodging(true)
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 
 	assert(#movement_settings_table.dodging.speed_at_times > 1, "not enough speed at times in movementsettings")

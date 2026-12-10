@@ -457,6 +457,11 @@ HeroWindowItemCustomization.play_sound = function (self, sound_event)
 end
 
 HeroWindowItemCustomization.update = function (self, dt, t)
+	if DO_RELOAD then
+		self:_create_ui_elements()
+		self:_play_animation("on_enter")
+	end
+
 	self:_handle_gamepad_activity()
 	self:_update_craft_response()
 

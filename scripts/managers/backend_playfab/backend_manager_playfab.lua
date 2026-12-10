@@ -33,6 +33,10 @@ elseif IS_PS4 then
 	require("scripts/managers/backend_playfab/backend_interface_console_dlc_rewards_playfab")
 end
 
+if IS_WINDOWS and GameSettingsDevelopment.use_offline_backend then
+	require("scripts/managers/backend_playfab/backend_interface_console_dlc_rewards_playfab")
+end
+
 cjson = cjson.stingray_init()
 
 local backend_manager_playfab_testify = script_data.testify and require("scripts/managers/backend_playfab/backend_manager_playfab_testify")

@@ -68,6 +68,19 @@ local scenegraph_definition = {
 			2,
 		},
 	},
+	hotkey_text_pivot = {
+		parent = "interaction",
+		vertical_alignment = "center",
+		size = {
+			0,
+			0,
+		},
+		position = {
+			14,
+			-52,
+			2,
+		},
+	},
 	tooltip_icon = {
 		horizontal_alignment = "left",
 		parent = "interaction",
@@ -202,7 +215,7 @@ local widget_definitions = {
 					style_id = "hotkey_text",
 					text_id = "hotkey_text",
 					content_check_function = function (content)
-						return content.has_hotkey and not content.gamepad_active
+						return content.has_hotkey and not content.failed_reason and not content.gamepad_active
 					end,
 				},
 				{
@@ -210,7 +223,7 @@ local widget_definitions = {
 					style_id = "hotkey_text_shadow",
 					text_id = "hotkey_text",
 					content_check_function = function (content)
-						return content.has_hotkey and not content.gamepad_active
+						return content.has_hotkey and not content.failed_reason and not content.gamepad_active
 					end,
 				},
 			},
@@ -332,15 +345,15 @@ local widget_definitions = {
 				font_type = "hell_shark",
 				horizontal_alignment = "left",
 				pixel_perfect = true,
-				scenegraph_id = "text_pivot",
+				scenegraph_id = "hotkey_text_pivot",
 				upper_case = true,
 				vertical_alignment = "center",
 				text_color = Colors.get_color_table_with_alpha("white", 255),
 				default_text_color = Colors.get_color_table_with_alpha("white", 255),
 				disabled_text_color = Colors.get_color_table_with_alpha("font_title", 255),
 				offset = {
-					-30,
-					-30,
+					0,
+					0,
 					2,
 				},
 			},
@@ -350,15 +363,15 @@ local widget_definitions = {
 				font_type = "hell_shark",
 				horizontal_alignment = "left",
 				pixel_perfect = true,
-				scenegraph_id = "text_pivot",
+				scenegraph_id = "hotkey_text_pivot",
 				skip_button_rendering = true,
 				upper_case = true,
 				vertical_alignment = "center",
 				text_color = Colors.get_color_table_with_alpha("black", 255),
 				default_text_color = Colors.get_color_table_with_alpha("black", 255),
 				offset = {
-					-32,
-					-32,
+					-2,
+					-2,
 					1,
 				},
 			},
@@ -906,6 +919,8 @@ InteractionUI._assign_button_info = function (self, interact_action, failed_reas
 	local texture_size_y = 0
 	local text_color = widget_style.text.text_color
 	local new_text_color
+
+	widget_content.failed_reason = failed_reason
 
 	if interact_action and not failed_reason and not channeling then
 		local button_texture_data, button_text = self:button_texture_data_by_input_action(interact_action)

@@ -45,7 +45,7 @@ StartGameWindowCustomGameOverviewConsole.on_enter = function (self, params, offs
 	self._play_button_pressed = false
 	self._previous_can_play = nil
 
-	local is_online = not Managers.account:offline_mode()
+	local is_online = not Managers.account:offline_mode() and not MODDED_REALM
 
 	self._is_online = is_online
 

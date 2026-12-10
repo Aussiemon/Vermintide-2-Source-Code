@@ -136,6 +136,8 @@ CareerAbilityWEMaidenGuard._run_ability = function (self)
 
 	if talent_extension:has_talent("kerillian_maidenguard_activated_ability_invis_duration") then
 		buff_extension:add_buff("kerillian_maidenguard_activated_ability_invis_duration")
+	else
+		buff_extension:add_buff("kerillian_maidenguard_activated_ability_untargetability")
 	end
 
 	if is_server and bot_player or local_player then
@@ -155,7 +157,7 @@ CareerAbilityWEMaidenGuard._run_ability = function (self)
 
 		local unit_id = network_manager:unit_game_object_id(owner_unit)
 
-		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 
 	local damage_profile = "maidenguard_dash_ability"

@@ -67,38 +67,48 @@ CareerAbilityWEShade._run_ability = function (self)
 	local was_invisible = status_extension:is_invisible()
 	local buff_name = "kerillian_shade_activated_ability"
 	local talent_extension = ScriptUnit.extension(self._owner_unit, "talent_system")
-	local has_phasing = talent_extension:has_talent("kerillian_shade_activated_ability_phasing")
+	local has_blur_talent = talent_extension:has_talent("kerillian_shade_activated_ability_enter_blur")
 
-	if has_phasing then
-		buff_name = "kerillian_shade_activated_ability_phasing"
-	end
+	if has_blur_talent then
+		buff_name = "kerillian_shade_dash_stealth_active"
 
-	buff_extension:add_buff(buff_name)
+		buff_extension:add_buff(buff_name)
 
-	local first_person_extension = self._first_person_extension
+		local first_person_extension = self._first_person_extension
 
-	first_person_extension:play_hud_sound_event("Play_career_ability_kerillian_shade_enter", nil, true)
-	first_person_extension:play_remote_hud_sound_event("Play_career_ability_kerillian_shade_loop_husk")
+		first_person_extension:play_hud_sound_event("Play_career_ability_kerillian_shade_enter", nil, true)
+		first_person_extension:play_remote_hud_sound_event("Play_career_ability_kerillian_shade_loop_husk")
+		first_person_extension:animation_event("shade_stealth_ability")
+		career_extension:start_activated_ability_cooldown()
+		self:_play_vo()
+	else
+		buff_extension:add_buff(buff_name)
 
-	if not bot_player then
-		if not was_invisible then
-			first_person_extension:play_hud_sound_event("Play_career_ability_kerillian_shade_loop")
+		local first_person_extension = self._first_person_extension
+
+		first_person_extension:play_hud_sound_event("Play_career_ability_kerillian_shade_enter", nil, true)
+		first_person_extension:play_remote_hud_sound_event("Play_career_ability_kerillian_shade_loop_husk")
+
+		if not bot_player then
+			if not was_invisible then
+				first_person_extension:play_hud_sound_event("Play_career_ability_kerillian_shade_loop")
+			end
+
+			first_person_extension:animation_event("shade_stealth_ability")
+			career_extension:set_state("kerillian_activate_shade")
 		end
 
-		first_person_extension:animation_event("shade_stealth_ability")
-		career_extension:set_state("kerillian_activate_shade")
+		if Managers.state.network:game() then
+			status_extension:set_is_dodging(true)
+
+			local unit_id = network_manager:unit_game_object_id(owner_unit)
+
+			network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
+		end
+
+		career_extension:start_activated_ability_cooldown()
+		self:_play_vo()
 	end
-
-	if Managers.state.network:game() then
-		status_extension:set_is_dodging(true)
-
-		local unit_id = network_manager:unit_game_object_id(owner_unit)
-
-		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
-	end
-
-	career_extension:start_activated_ability_cooldown()
-	self:_play_vo()
 end
 
 CareerAbilityWEShade._play_vo = function (self)

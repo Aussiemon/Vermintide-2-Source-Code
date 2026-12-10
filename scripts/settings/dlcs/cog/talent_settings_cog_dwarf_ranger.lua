@@ -75,7 +75,7 @@ local buff_tweak_data = {
 		display_multiplier = 0.1,
 	},
 	bardin_engineer_increased_ability_bar = {
-		multiplier = 0.5,
+		multiplier = -0.5,
 	},
 	bardin_engineer_increased_ability_bar_buff = {
 		duration = 4,

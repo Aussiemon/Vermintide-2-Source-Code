@@ -96,8 +96,6 @@ local StateInGameTestify = {
 	end,
 	set_player_profile = function (_, profile)
 		Managers.state.network:request_profile(1, profile.profile_name, profile.career_name, true)
-
-		return Testify.RETRY
 	end,
 	set_bot_profile = function (_, profile)
 		script_data.allow_same_bots = true
@@ -255,8 +253,9 @@ local StateInGameTestify = {
 		local objective = weave_template.objectives[1]
 		local level_key = objective.level_id
 		local level_transition_handler = Managers.level_transition_handler
+		local conflict_settings = objective.conflict_settings
 
-		level_transition_handler:set_next_level(level_key)
+		level_transition_handler:set_next_level(level_key, nil, nil, nil, nil, conflict_settings, nil, nil, nil)
 		level_transition_handler:promote_next_level_data()
 	end,
 	make_game_ready_for_next_weave = function (state_ingame)

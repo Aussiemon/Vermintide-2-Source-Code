@@ -1328,13 +1328,39 @@ UIWidgets.create_grid = function (scenegraph_id, size, rows, slots_per_row, slot
 						return item.data.item_type ~= "weapon_skin" and WeaponSkins.default_skins[trimmed_item_id] ~= item_skin
 					end
 				end,
+				content_change_function = function (runtime_content, runtime_style, new_value)
+					local item = runtime_content[item_name]
+					local skin = item and WeaponSkins.skins[item.skin]
+					local material_settings_name = skin and skin.material_settings_name
+					local material_settings = MaterialSettingsTemplates[material_settings_name]
+					local color = material_settings and (material_settings.rune_emissive_color or material_settings.color_glow_high) or Colors.get_table("dark_gray", true)
+					local max = math.max(color.x or color[2], color.y or color[3], color.z or color[4])
+					local style_color = runtime_style.color
+
+					style_color[1] = 255
+
+					if material_settings_name then
+						style_color[2] = 255 * (color.x or color[2]) / max
+						style_color[3] = 255 * (color.y or color[3]) / max
+						style_color[4] = 255 * (color.z or color[4]) / max
+					else
+						style_color[2] = color[2]
+						style_color[3] = color[3]
+						style_color[4] = color[4]
+					end
+				end,
 			}
 			style[illusion_applied_icon_name] = {
 				size = {
 					20,
 					20,
 				},
-				color = Colors.get_color_table_with_alpha("promo", 255),
+				color = {
+					255,
+					255,
+					255,
+					255,
+				},
 				offset = {
 					offset[1] + icon_size[1] - 28,
 					offset[2] + 8,
@@ -18299,6 +18325,20 @@ UIWidgets.create_item_option_overview = function (scenegraph_id, size)
 				local current_skin = item.skin
 
 				return current_skin and current_skin ~= default_skin
+			end,
+			content_change_function = function (runtime_content, runtime_style, new_value)
+				local item = runtime_content.item
+				local skin = item and WeaponSkins.skins[item.skin]
+				local material_settings_name = skin and skin.material_settings_name
+				local material_settings = MaterialSettingsTemplates[material_settings_name]
+				local color = material_settings and (material_settings.rune_emissive_color or material_settings.color_glow_high) or Colors.get_table("promo", true)
+				local max = math.max(color.x or color[1], color.y or color[2], color.z or color[3])
+				local style_color = runtime_style.color
+
+				style_color[1] = 255
+				style_color[2] = 255 * (color.x or color[1]) / max
+				style_color[3] = 255 * (color.y or color[2]) / max
+				style_color[4] = 255 * (color.z or color[3]) / max
 			end,
 		},
 		{

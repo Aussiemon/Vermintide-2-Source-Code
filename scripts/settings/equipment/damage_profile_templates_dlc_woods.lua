@@ -1,5 +1,11 @@
 ﻿-- chunkname: @scripts/settings/equipment/damage_profile_templates_dlc_woods.lua
 
+local drop_off_ranges = {
+	carbine_dropoff_ranges = {
+		dropoff_end = 30,
+		dropoff_start = 15,
+	},
+}
 local damage_templates = {
 	burst_thorn = {
 		charge_value = "projectile",
@@ -75,7 +81,7 @@ local damage_templates = {
 				attack = 0.1,
 				impact = 0.1,
 			},
-			range_modifier_settings = carbine_dropoff_ranges,
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	spirit_storm = {
@@ -335,10 +341,7 @@ local damage_templates = {
 				attack = 0.55,
 				impact = 0.4,
 			},
-			range_modifier_settings = {
-				dropoff_end = 30,
-				dropoff_start = 15,
-			},
+			range_modifier_settings = drop_off_ranges.carbine_dropoff_ranges,
 		},
 	},
 	thorn_wall_explosion = {

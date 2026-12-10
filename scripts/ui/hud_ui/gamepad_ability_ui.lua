@@ -15,10 +15,9 @@ GamePadAbilityUI.init = function (self, parent, ingame_ui_context)
 	self._render_settings = {
 		snap_pixel_positions = true,
 	}
+	self._ability_charge_widgets = {}
 
 	self:_create_ui_elements()
-
-	self._ability_charge_widgets = {}
 
 	local event_manager = Managers.state.event
 
@@ -296,7 +295,7 @@ GamePadAbilityUI.draw = function (self, dt)
 		UIRenderer.draw_widget(ui_renderer, widget)
 	end
 
-	if self._ability_charge_widgets and not table.is_empty(self._ability_charge_widgets) and self._ability_cooldowns > 1 then
+	if self._ability_charge_widgets and not table.is_empty(self._ability_charge_widgets) and self._ability_cooldowns >= 1 then
 		UIRenderer.draw_all_widgets(ui_renderer, self._ability_charge_widgets)
 	end
 
@@ -473,15 +472,17 @@ GamePadAbilityUI._update_ability_charges_widgets = function (self, dt, t)
 	end
 
 	local career_extension = ScriptUnit.extension(player_unit, "career_system")
-	local ability_cooldowns = career_extension:get_number_of_ability_cooldowns()
+	local ability_cooldowns = career_extension:get_number_of_ability_cooldowns() - 1
 
 	if self._ability_cooldowns ~= ability_cooldowns then
 		if not self._ability_cooldowns then
 			for i = 1, ability_cooldowns do
 				if not self._ability_charge_widgets[i] then
+					local x = math.floor((i - 1) / 5)
+					local y = (i - 1) % 5
 					local offset = {
-						0,
-						(i - 1) * 22,
+						x * 22,
+						y * 22,
 						1,
 					}
 					local widget_definition = UIWidgets.create_ability_charges_widget("ability_charges", nil, offset)
@@ -523,6 +524,19 @@ GamePadAbilityUI._update_ability_charges_widgets = function (self, dt, t)
 
 		self._charges_ready = charges_ready
 		dirty = true
+	end
+
+	if self._ability_cooldowns > 0 then
+		for i = 1, self._ability_cooldowns do
+			local widget = self._ability_charge_widgets[i]
+			local content = widget.content
+			local cooldown_remaining = 1 - career_extension:current_ability_cooldown_percentage(1, self._ability_cooldowns - i + 1)
+
+			if content.cooldown_remaining ~= cooldown_remaining then
+				widget.content.cooldown_remaining = cooldown_remaining
+				dirty = true
+			end
+		end
 	end
 
 	return dirty

@@ -144,6 +144,14 @@ ActionBountyHunterHandgun._shotgun_shoot = function (self)
 		num_shots = num_shots + damage_bonus
 	end
 
+	local pellet_buffs = buff_extension:get_stacking_buff("victor_bounty_blast_streak_buff")
+
+	if pellet_buffs then
+		for i = #pellet_buffs, 1, -1 do
+			buff_extension:remove_buff(pellet_buffs[i].id)
+		end
+	end
+
 	if not Managers.player:owner(owner_unit).bot_player then
 		Managers.state.controller_features:add_effect("rumble", {
 			rumble_effect = "handgun_fire",

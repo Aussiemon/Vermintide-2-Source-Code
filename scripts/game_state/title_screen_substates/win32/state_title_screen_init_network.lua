@@ -39,6 +39,10 @@ end
 StateTitleScreenInitNetwork.cb_save_data_loaded = function (self, info)
 	if info.error then
 		Application.warning("Load error %q", info.error)
+
+		if info.error == "STINGRAY_SAVEDATA_ERROR_MISSING" then
+			populate_save_data(SaveData)
+		end
 	else
 		populate_save_data(info.data)
 	end

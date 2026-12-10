@@ -47,7 +47,11 @@ BackendInterfaceCdnResourcesPlayFab._cb_localization_urls_loaded = function (sel
 
 		if url then
 			if IS_WINDOWS or IS_LINUX then
-				Managers.curl:get(url, {}, callback(self, "_cb_localization_loaded", key, external_cb), nil, {})
+				if GameSettingsDevelopment.use_offline_backend then
+					Managers.rest_transport:get(url, {}, callback(self, "_cb_localization_loaded", key, external_cb), nil, nil)
+				else
+					Managers.curl:get(url, {}, callback(self, "_cb_localization_loaded", key, external_cb), nil, {})
+				end
 			else
 				Managers.rest_transport:get(url, {}, callback(self, "_cb_localization_loaded", key, external_cb), nil, nil)
 			end

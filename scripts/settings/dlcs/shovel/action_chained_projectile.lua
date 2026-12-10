@@ -211,9 +211,9 @@ ActionChainedProjectile._shoot = function (self, t)
 		end
 
 		if current_action.scale_overcharge then
-			self.overcharge_extension:add_charge(overcharge_amount, self.charge_level)
+			self.overcharge_extension:add_charge(overcharge_amount, self.charge_level, overcharge_type)
 		else
-			self.overcharge_extension:add_charge(overcharge_amount)
+			self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 		end
 	end
 

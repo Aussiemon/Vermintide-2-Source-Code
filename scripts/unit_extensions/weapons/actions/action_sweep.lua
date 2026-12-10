@@ -229,6 +229,10 @@ ActionSweep.client_owner_start_action = function (self, new_action, t, chain_act
 		self._unlimited_cleave = buff_extension:has_buff_perk("crit_unlimited_cleave")
 	end
 
+	if not self._unlimited_cleave then
+		self._unlimited_cleave = buff_extension:has_buff_perk("unlimited_cleave")
+	end
+
 	local first_person_extension = ScriptUnit.extension(owner_unit, "first_person_system")
 
 	self:_handle_critical_strike(is_critical_strike, buff_extension, hud_extension, first_person_extension, "on_critical_sweep", "Play_player_combat_crit_swing_2D")

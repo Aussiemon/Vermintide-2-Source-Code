@@ -76,7 +76,7 @@ PlayerCharacterStateWaitingForAssistedRespawn.on_exit = function (self, unit, in
 		local go_id = network_manager:unit_game_object_id(unit) or 0
 		local helper_go_id = helper_unit and network_manager:unit_game_object_id(helper_unit) or 0
 
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.respawned, true, go_id, helper_go_id)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.respawned, true, go_id, helper_go_id, false)
 	end
 end
 

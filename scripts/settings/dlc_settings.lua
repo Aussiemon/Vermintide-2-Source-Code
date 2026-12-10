@@ -29,7 +29,6 @@ DLCSettings = DLCSettings or {
 	},
 	morris = {
 		package_name = "resource_packages/dlcs/morris",
-		platform_specific = "resource_packages/dlcs/morris_platform_specific",
 		additional_settings = {
 			achievements = "scripts/settings/dlcs/morris/morris_achievements_settings",
 			ai = "scripts/settings/dlcs/morris/morris_ai_settings",
@@ -529,6 +528,9 @@ DLCSettings = DLCSettings or {
 	},
 	handbook = {
 		localization = "localization/handbook_tutorials",
+	},
+	keep_event_interaction_unit = {
+		localization = "localization/keep_event_inter_unit",
 	},
 	dwarf_fest = {
 		localization = "localization/dwarf_fest",

@@ -116,7 +116,7 @@ ActionDamageTarget._apply_damage_step = function (self, hit_unit, power_level, s
 			overcharge_amount = 0
 		end
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, self.current_action.overcharge_type)
 	end
 end
 

@@ -440,12 +440,16 @@ CareerExtension.start_activated_ability_cooldown = function (self, ability_id, r
 	ability.cooldown_anim_started = false
 end
 
-CareerExtension.reduce_activated_ability_cooldown_percent = function (self, amount, ability_id, ignore_paused)
+CareerExtension.reduce_activated_ability_cooldown_percent = function (self, amount, ability_id, ignore_paused, use_original_max)
 	ability_id = ability_id or 1
 
 	local ability = self._abilities[ability_id]
 
-	self:reduce_activated_ability_cooldown(ability.max_cooldown * amount, ability_id, ignore_paused)
+	if use_original_max then
+		self:reduce_activated_ability_cooldown(ability.initial_max_cooldown * amount, ability_id, ignore_paused)
+	else
+		self:reduce_activated_ability_cooldown(ability.max_cooldown * amount, ability_id, ignore_paused)
+	end
 end
 
 CareerExtension.reduce_activated_ability_cooldown = function (self, amount, ability_id, ignore_paused)
@@ -670,7 +674,7 @@ CareerExtension._cooldown_charge_ready = function (self, ability_id)
 	return self:current_ability_cooldown(ability_id) == 0
 end
 
-CareerExtension.current_ability_cooldown = function (self, ability_id)
+CareerExtension.current_ability_cooldown = function (self, ability_id, cooldown_index)
 	ability_id = ability_id or 1
 
 	local ability = self._abilities[ability_id]
@@ -690,7 +694,7 @@ CareerExtension.current_ability_cooldown = function (self, ability_id)
 		num_cooldowns = num_cooldowns - 1
 	end
 
-	local cooldown = cooldowns[num_cooldowns]
+	local cooldown = cooldowns[cooldown_index or num_cooldowns]
 
 	return cooldown, ability.max_cooldown > 0 and ability.max_cooldown or 1
 end
@@ -762,7 +766,7 @@ CareerExtension.num_charges_ready = function (self, ability_id)
 	return num_ready, max_ready
 end
 
-CareerExtension.current_ability_cooldown_percentage = function (self, ability_id)
+CareerExtension.current_ability_cooldown_percentage = function (self, ability_id, cooldown_index)
 	if self:_is_husk() then
 		local network_manager = Managers.state.network
 		local game = network_manager and network_manager:game()
@@ -777,7 +781,7 @@ CareerExtension.current_ability_cooldown_percentage = function (self, ability_id
 	else
 		ability_id = ability_id or 1
 
-		local ability_cooldown, max_cooldown = self:current_ability_cooldown(ability_id)
+		local ability_cooldown, max_cooldown = self:current_ability_cooldown(ability_id, cooldown_index)
 
 		return ability_cooldown / max_cooldown
 	end

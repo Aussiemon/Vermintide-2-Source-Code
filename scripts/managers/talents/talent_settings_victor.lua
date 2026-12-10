@@ -8,6 +8,10 @@ local buff_tweak_data = {
 	victor_zealot_ability_cooldown_on_damage_taken = {
 		bonus = 0.2,
 	},
+	victor_zealot_activated_ability = {
+		duration = 5,
+		multiplier = 0.25,
+	},
 	victor_zealot_passive_increased_damage = {
 		chunk_size = 25,
 	},
@@ -15,22 +19,12 @@ local buff_tweak_data = {
 		description_stacks = 6,
 		multiplier = 0.05,
 	},
-	victor_zealot_passive_attack_speed_aura_buff = {
-		multiplier = 0.05,
-	},
-	victor_zealot_passive_attack_speed_aura = {
-		range = 5,
-	},
 	victor_zealot_invulnerability_cooldown = {
 		duration = 120,
 	},
 	victor_zealot_invulnerability_on_lethal_damage_taken = {
 		duration = 5,
 		multiplier = -1,
-	},
-	victor_zealot_activated_ability = {
-		duration = 5,
-		multiplier = 0.25,
 	},
 	victor_zealot_reaper = {},
 	victor_zealot_bloodlust = {},
@@ -83,11 +77,14 @@ local buff_tweak_data = {
 	victor_bountyhunter_passive_crit_buff = {
 		bonus = 1,
 	},
+	victor_bountyhunter_passive_crit_cooldown = {
+		duration = 12,
+	},
+	victor_bountyhunter_reduce_passive_cooldown_on_melee_kill = {
+		bonus = 3,
+	},
 	victor_bountyhunter_passive_reload_speed = {
 		multiplier = -0.2,
-	},
-	victor_bountyhunter_passive_crit_cooldown = {
-		duration = 10,
 	},
 	victor_bountyhunter_passive_increased_ammunition = {
 		multiplier = 0.5,
@@ -99,7 +96,7 @@ local buff_tweak_data = {
 		multiplier = 0.25,
 	},
 	victor_bountyhunter_power_level_on_clip_size_buff = {
-		multiplier = 0.01,
+		multiplier = 0.004,
 	},
 	victor_bountyhunter_attack_speed_on_no_ammo_buff = {
 		duration = 10,
@@ -118,14 +115,18 @@ local buff_tweak_data = {
 		presentation_stacks = 6,
 	},
 	victor_bountyhunter_passive_reduced_cooldown = {
-		duration = 6,
+		duration = 5,
 	},
 	victor_bountyhunter_party_movespeed_on_ranged_crit_buff = {
 		duration = 10,
 		multiplier = 1.1,
 	},
+	victor_bountyhunter_party_crit_on_melee_crit_damage_buff = {
+		duration = 10,
+		multiplier = 0.4,
+	},
 	victor_bountyhunter_restore_ammo_on_elite_kill = {
-		ammo_bonus_fraction = 0.2,
+		ammo_bonus_fraction = 0.3,
 	},
 	victor_bountyhunter_stacking_damage_reduction_on_elite_or_special_kill_buff = {
 		max_stacks = 30,
@@ -135,9 +136,18 @@ local buff_tweak_data = {
 		cooldown = 10,
 		multiplier = 0.2,
 	},
-	victor_bountyhunter_activated_ability_blast_shotgun = {
-		multiplier = -0.25,
-		required_target_number = 4,
+	victor_bountyhunter_activated_ability_ammo_on_kill = {
+		ammo_multipler = 0.04,
+		bonus = 1,
+		cooldown_reduction = 0.02,
+		elite_multiplier = 2,
+	},
+	victor_bountyhunter_activated_ability_blast_shotgun_double_buff = {
+		duration = 5,
+		pellets = 30,
+	},
+	victor_bountyhunter_activated_ability_blast_shotgun_double_buff_remove = {
+		bonus = 0.5,
 	},
 	victor_bountyhunter_activated_ability_railgun = {
 		multiplier = 0.6,
@@ -161,12 +171,6 @@ local buff_tweak_data = {
 	victor_witchhunter_passive_block_cost_reduction = {
 		multiplier = -1,
 	},
-	victor_witchhunter_passive_dodge_range = {
-		multiplier = 1.1,
-	},
-	victor_witchhunter_passive_dodge_speed = {
-		multiplier = 1.1,
-	},
 	victor_witchhunter_headshot_multiplier_increase = {
 		multiplier = 0.25,
 	},
@@ -175,15 +179,18 @@ local buff_tweak_data = {
 		duration = 6,
 		max_stacks = 1,
 	},
+	victor_witchhunter_passive_crit_chance = {
+		bonus = 0.05,
+	},
 	victor_witchhunter_regrowth = {},
 	victor_witchhunter_reaper = {},
 	victor_witchhunter_conqueror = {},
-	victor_witchhunter_headshot_damage_increase = {
-		multiplier = 0.5,
-	},
 	victor_witchhunter_guaranteed_crit_on_timed_block_buff = {
 		bonus = 1,
 		duration = 2,
+	},
+	victor_witchhunter_headshot_damage_increase = {
+		multiplier = 0.5,
 	},
 	victor_witchhunter_ping_target_crit_chance = {
 		bonus = 0.05,
@@ -464,7 +471,6 @@ TalentBuffTemplates.witch_hunter = {
 			{
 				icon = "victor_zealot_passive_healing_received",
 				max_stacks = 6,
-				multiplier = 0.2,
 				stat_buff = "healing_received",
 			},
 		},
@@ -582,6 +588,7 @@ TalentBuffTemplates.witch_hunter = {
 				icon = "victor_zealot_activated_ability_cooldown_stack_on_hit",
 				refresh_durations = true,
 				remove_buff_func = "reduce_cooldown_percent",
+				use_original_max = true,
 			},
 		},
 	},
@@ -641,6 +648,22 @@ TalentBuffTemplates.witch_hunter = {
 		buffs = {
 			{
 				stat_buff = "total_ammo",
+			},
+		},
+	},
+	victor_bountyhunter_reduce_passive_cooldown_on_melee_kill = {
+		buffs = {
+			{
+				buff_func = "victor_bountyhunter_reduce_passive_cooldown_on_melee_kill",
+				event = "on_kill",
+			},
+		},
+	},
+	victor_bountyhunter_reload_on_kill = {
+		buffs = {
+			{
+				buff_func = "victor_bounty_hunter_reload_on_kill",
+				event = "on_kill",
 			},
 		},
 	},
@@ -752,7 +775,7 @@ TalentBuffTemplates.witch_hunter = {
 		buffs = {
 			{
 				icon = "victor_bountyhunter_power_level_on_clip_size",
-				max_stacks = 20,
+				max_stacks = 80,
 				stat_buff = "power_level_ranged",
 			},
 		},
@@ -795,7 +818,7 @@ TalentBuffTemplates.witch_hunter = {
 	victor_bountyhunter_blessed_melee_buff = {
 		buffs = {
 			{
-				icon = "victor_bountyhunter_passive_infinite_ammo",
+				icon = "victor_bountyhunter_increased_attack_speed",
 				max_stacks = 6,
 			},
 		},
@@ -853,11 +876,36 @@ TalentBuffTemplates.witch_hunter = {
 			},
 		},
 	},
-	victor_bountyhunter_reload_on_kill = {
+	victor_bountyhunter_party_movespeed_on_ranged_crit_buff = {
 		buffs = {
 			{
-				buff_func = "victor_bounty_hunter_reload_on_kill",
-				event = "on_kill",
+				apply_buff_func = "apply_movement_buff",
+				icon = "victor_bountyhunter_5_1_ranged_buff_icon",
+				max_stacks = 1,
+				refresh_durations = true,
+				remove_buff_func = "remove_movement_buff",
+				path_to_movement_setting_to_modify = {
+					"move_speed",
+				},
+			},
+		},
+	},
+	victor_bountyhunter_party_crit_on_melee_crit = {
+		buffs = {
+			{
+				buff_func = "add_team_buff_on_melee_critical_hit",
+				buff_to_add = "victor_bountyhunter_party_crit_on_melee_crit_damage_buff",
+				event = "on_hit",
+			},
+		},
+	},
+	victor_bountyhunter_party_crit_on_melee_crit_damage_buff = {
+		buffs = {
+			{
+				icon = "victor_bountyhunter_5_1_melee_buff_icon",
+				max_stacks = 1,
+				refresh_durations = true,
+				stat_buff = "critical_strike_effectiveness",
 			},
 		},
 	},
@@ -875,24 +923,9 @@ TalentBuffTemplates.witch_hunter = {
 				buff_func = "victor_bounty_hunter_ammo_regen",
 				duration = 5,
 				event = "on_hit",
-				icon = "bardin_slayer_activated_ability",
 				max_stacks = 1,
 				priority_buff = true,
 				refresh_durations = true,
-			},
-		},
-	},
-	victor_bountyhunter_party_movespeed_on_ranged_crit_buff = {
-		buffs = {
-			{
-				apply_buff_func = "apply_movement_buff",
-				icon = "victor_bountyhunter_movespeed_on_ranged_crit",
-				max_stacks = 1,
-				refresh_durations = true,
-				remove_buff_func = "remove_movement_buff",
-				path_to_movement_setting_to_modify = {
-					"move_speed",
-				},
 			},
 		},
 	},
@@ -930,21 +963,48 @@ TalentBuffTemplates.witch_hunter = {
 			},
 		},
 	},
-	victor_bountyhunter_activated_ability_blast_shotgun = {
+	victor_bountyhunter_activated_ability_blast_shotgun_double_buff = {
 		buffs = {
 			{
-				buff_func = "victor_bounty_blast_streak_activation",
+				buff_to_add = "victor_bountyhunter_activated_ability_blast_shotgun_double_buff_remove",
+				icon = "victor_bountyhunter_activated_ability_shotgun",
+				max_stacks = 1,
+				remove_buff_func = "sienna_adept_double_trail_talent_start_ability_cooldown_add",
+				perks = {
+					buff_perks.free_ability,
+				},
+			},
+		},
+	},
+	victor_bountyhunter_activated_ability_blast_shotgun_double_buff_remove = {
+		buffs = {
+			{
+				duration = 0,
+				max_stacks = 1,
+				remove_buff_func = "victor_bountyhunter_activated_ability_blast_shotgun_talent_start_ability_cooldown",
+			},
+		},
+	},
+	victor_bountyhunter_activated_ability_double_buff_blocker = {
+		buffs = {
+			{
+				max_stacks = 1,
+			},
+		},
+	},
+	victor_bountyhunter_activated_ability_ammo_on_kill = {
+		buffs = {
+			{
+				buff_func = "victor_bounty_ammo_on_ability_kill",
 				buff_to_add = "victor_bounty_blast_streak_buff",
 				event = "on_kill",
-				stat_buff = "activated_cooldown",
+				ammo_bonus_fraction = buff_tweak_data.victor_bountyhunter_restore_ammo_on_elite_kill.ammo_bonus_fraction,
 			},
 		},
 	},
 	victor_bounty_blast_streak_buff = {
 		buffs = {
 			{
-				buff_func = "victor_bounty_blast_streak_buff",
-				event = "on_hit",
 				icon = "bh_6_1",
 				max_stacks = 20,
 			},
@@ -1000,30 +1060,6 @@ TalentBuffTemplates.witch_hunter = {
 			},
 		},
 	},
-	victor_witchhunter_passive_dodge_range = {
-		buffs = {
-			{
-				apply_buff_func = "apply_movement_buff",
-				remove_buff_func = "remove_movement_buff",
-				path_to_movement_setting_to_modify = {
-					"dodging",
-					"distance_modifier",
-				},
-			},
-		},
-	},
-	victor_witchhunter_passive_dodge_speed = {
-		buffs = {
-			{
-				apply_buff_func = "apply_movement_buff",
-				remove_buff_func = "remove_movement_buff",
-				path_to_movement_setting_to_modify = {
-					"dodging",
-					"speed_modifier",
-				},
-			},
-		},
-	},
 	victor_witchhunter_passive_block_cost_reduction = {
 		buffs = {
 			{
@@ -1055,6 +1091,13 @@ TalentBuffTemplates.witch_hunter = {
 				icon = "victor_witchhunter_activated_ability",
 				priority_buff = true,
 				refresh_durations = true,
+				stat_buff = "critical_strike_chance",
+			},
+		},
+	},
+	victor_witchhunter_passive_crit_chance = {
+		buffs = {
+			{
 				stat_buff = "critical_strike_chance",
 			},
 		},
@@ -1304,17 +1347,17 @@ TalentTrees.witch_hunter = {
 			"victor_bounty_hunter_power_level_unbalance",
 		},
 		{
-			"victor_bountyhunter_weapon_swap_buff",
+			"victor_bountyhunter_reset_passive_on_kill",
 			"victor_bountyhunter_passive_reduced_cooldown",
 			"victor_bountyhunter_passive_infinite_ammo",
 		},
 		{
 			"victor_bountyhunter_party_movespeed_on_ranged_crit",
-			"victor_bountyhunter_reload_on_kill",
+			"victor_bountyhunter_restore_ammo_on_elite_kill_2",
 			"victor_bountyhunter_stacking_damage_reduction_on_elite_or_special_kill",
 		},
 		{
-			"victor_bountyhunter_activated_ability_reset_cooldown_on_stacks",
+			"victor_bountyhunter_activated_ability_ammo_on_kill",
 			"victor_bountyhunter_activated_ability_railgun",
 			"victor_bountyhunter_activated_ability_blast_shotgun",
 		},
@@ -1816,7 +1859,7 @@ Talents.witch_hunter = {
 	},
 	{
 		buffer = "server",
-		description = "victor_bountyhunter_power_level_on_clip_size_desc",
+		description = "victor_bountyhunter_power_level_on_clip_size_desc_2",
 		icon = "victor_bountyhunter_power_level_on_clip_size",
 		name = "victor_bountyhunter_power_level_on_clip_size",
 		num_ranks = 1,
@@ -1858,7 +1901,18 @@ Talents.witch_hunter = {
 		},
 	},
 	{
-		description = "victor_bountyhunter_passive_reduced_cooldown_desc",
+		buffer = "both",
+		description = "victor_bountyhunter_reset_passive_on_kill_desc",
+		icon = "victor_bountyhunter_heal_on_critical_hit",
+		name = "victor_bountyhunter_reset_passive_on_kill",
+		num_ranks = 1,
+		description_values = {},
+		buffs = {
+			"victor_bountyhunter_activate_passive_on_melee_kill",
+		},
+	},
+	{
+		description = "victor_bountyhunter_passive_reduced_cooldown_desc_2",
 		icon = "victor_bountyhunter_passive_reduced_cooldown",
 		name = "victor_bountyhunter_passive_reduced_cooldown",
 		num_ranks = 1,
@@ -1879,27 +1933,33 @@ Talents.witch_hunter = {
 		},
 	},
 	{
-		description = "victor_bountyhunter_party_movespeed_on_ranged_crit_desc",
+		description = "victor_bountyhunter_party_movespeed_on_ranged_crit_desc_2",
 		icon = "victor_bountyhunter_movespeed_on_ranged_crit",
 		name = "victor_bountyhunter_party_movespeed_on_ranged_crit",
 		num_ranks = 1,
 		description_values = {
 			{
+				value = buff_tweak_data.victor_bountyhunter_party_movespeed_on_ranged_crit_buff.duration,
+			},
+			{
 				value_type = "baked_percent",
 				value = buff_tweak_data.victor_bountyhunter_party_movespeed_on_ranged_crit_buff.multiplier,
 			},
 			{
-				value = buff_tweak_data.victor_bountyhunter_party_movespeed_on_ranged_crit_buff.duration,
+				value_type = "percent",
+				value = buff_tweak_data.victor_bountyhunter_party_crit_on_melee_crit_damage_buff.multiplier,
 			},
 		},
 		buffs = {
 			"victor_bountyhunter_party_movespeed_on_ranged_crit",
+			"victor_bountyhunter_party_crit_on_melee_crit",
 		},
 	},
 	{
-		description = "victor_bountyhunter_reload_on_kill_desc",
+		buffer = "client",
+		description = "victor_bountyhunter_restore_ammo_on_elite_kill_desc_2",
 		icon = "victor_bountyhunter_restore_ammo_on_elite_kill",
-		name = "victor_bountyhunter_reload_on_kill",
+		name = "victor_bountyhunter_restore_ammo_on_elite_kill_2",
 		num_ranks = 1,
 		description_values = {
 			{
@@ -1908,7 +1968,6 @@ Talents.witch_hunter = {
 			},
 		},
 		buffs = {
-			"victor_bountyhunter_reload_on_kill",
 			"victor_bountyhunter_restore_ammo_on_elite_kill",
 		},
 	},
@@ -1947,39 +2006,45 @@ Talents.witch_hunter = {
 		},
 	},
 	{
-		description = "victor_bountyhunter_activated_ability_blast_shotgun_desc",
+		description = "victor_bountyhunter_activated_ability_blast_shotgun_desc_2",
 		icon = "victor_bountyhunter_activated_ability_shotgun",
 		name = "victor_bountyhunter_activated_ability_blast_shotgun",
 		num_ranks = 1,
 		description_values = {
 			{
-				value_type = "percent",
-				value = buff_tweak_data.victor_bountyhunter_activated_ability_blast_shotgun.multiplier,
+				value = buff_tweak_data.victor_bountyhunter_activated_ability_blast_shotgun_double_buff.pellets,
 			},
 			{
-				value = buff_tweak_data.victor_bountyhunter_activated_ability_blast_shotgun.required_target_number,
+				value = buff_tweak_data.victor_bountyhunter_activated_ability_blast_shotgun_double_buff.duration,
+			},
+			{
+				value_type = "percent",
+				value = buff_tweak_data.victor_bountyhunter_activated_ability_blast_shotgun_double_buff_remove.bonus,
 			},
 		},
-		buffs = {
-			"victor_bountyhunter_activated_ability_blast_shotgun",
-		},
+		buffs = {},
 	},
 	{
-		description = "victor_bountyhunter_activated_ability_reset_cooldown_on_stacks_2_desc",
+		buffer = "client",
+		description = "victor_bountyhunter_activated_ability_ammo_on_kill_desc",
 		icon = "bh_6_1",
-		name = "victor_bountyhunter_activated_ability_reset_cooldown_on_stacks",
+		name = "victor_bountyhunter_activated_ability_ammo_on_kill",
 		num_ranks = 1,
 		description_values = {
 			{
 				value_type = "percent",
-				value = buff_tweak_data.victor_bountyhunter_activated_ability_passive_cooldown_reduction.multiplier,
+				value = buff_tweak_data.victor_bountyhunter_activated_ability_ammo_on_kill.ammo_multipler,
 			},
 			{
-				value = buff_tweak_data.victor_bountyhunter_activated_ability_passive_cooldown_reduction.cooldown,
+				value_type = "percent",
+				value = buff_tweak_data.victor_bountyhunter_activated_ability_ammo_on_kill.cooldown_reduction,
+			},
+			{
+				value = buff_tweak_data.victor_bountyhunter_activated_ability_ammo_on_kill.bonus,
 			},
 		},
 		buffs = {
-			"victor_bountyhunter_activated_ability_passive_cooldown_reduction",
+			"victor_bountyhunter_activated_ability_ammo_on_kill",
 		},
 	},
 	{

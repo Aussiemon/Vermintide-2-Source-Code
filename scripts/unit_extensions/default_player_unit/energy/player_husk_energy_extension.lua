@@ -75,6 +75,10 @@ PlayerHuskEnergyExtension.get_max = function (self)
 	return self._max_energy
 end
 
+PlayerHuskEnergyExtension.get_current = function (self)
+	return self._energy
+end
+
 PlayerHuskEnergyExtension.is_drainable = function (self)
 	local is_depleted = self:is_depleted()
 	local is_on_depletion_cooldown = self:_is_on_depletion_cooldown()

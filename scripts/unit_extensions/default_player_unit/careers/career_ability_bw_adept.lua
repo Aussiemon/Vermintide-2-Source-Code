@@ -251,7 +251,7 @@ CareerAbilityBWAdept._run_ability = function (self)
 
 		local unit_id = Managers.state.network:unit_game_object_id(owner_unit)
 
-		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 
 	status_extension.do_leap = {
@@ -328,7 +328,7 @@ CareerAbilityBWAdept._run_ability = function (self)
 
 					local unit_id = Managers.state.network:unit_game_object_id(unit_3p)
 
-					network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+					network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 				end
 			end,
 		},

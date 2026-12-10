@@ -44,10 +44,8 @@ local script_data = script_data
 
 script_data.debug_behaviour_trees = script_data.debug_behaviour_trees ~= nil and script_data.debug_behaviour_trees or false
 
-fassert(not Development.parameter("use_offline_backend") and not Development.parameter("use_local_backend"), "Unable to use local backend with DEBUG stripped. Remove --use-local-backend or --use-offline-backend")
-
 if MODDED_REALM then
-	GameSettingsDevelopment.read_only_backend = true
+	GameSettingsDevelopment.use_offline_backend = true
 	GameSettingsDevelopment.achievements_disabled = true
 end
 

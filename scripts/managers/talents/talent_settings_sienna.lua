@@ -10,18 +10,15 @@ local buff_tweak_data = {
 	sienna_scholar_ability_cooldown_on_damage_taken = {
 		bonus = 0.3,
 	},
-	sienna_scholar_passive = {
-		chunk_size = 9,
-	},
 	sienna_scholar_passive_crit_chance = {
 		bonus = 0.06,
 		max_stacks = 5,
 	},
+	sienna_scholar_passive = {
+		chunk_size = 9,
+	},
 	sienna_scholar_passive_ranged_damage = {
 		multiplier = 0.1,
-	},
-	sienna_scholar_activated_ability_heal = {
-		bonus = 35,
 	},
 	sienna_scholar_reaper = {},
 	sienna_scholar_bloodlust = {},
@@ -81,6 +78,9 @@ local buff_tweak_data = {
 	sienna_scholar_vent_zone_buff = {
 		multiplier = 0.2,
 	},
+	sienna_scholar_activated_ability_heal = {
+		bonus = 35,
+	},
 	sienna_adept_ability_cooldown_on_hit = {
 		bonus = 0.25,
 	},
@@ -90,8 +90,8 @@ local buff_tweak_data = {
 	sienna_adept_passive = {
 		duration = 6,
 	},
-	sienna_adept_passive_ranged_damage = {
-		multiplier = 0.1,
+	tranquility = {
+		multiplier = 3,
 	},
 	sienna_adept_passive_overcharge_charge_speed_increased = {
 		chunk_size = 6,
@@ -99,8 +99,8 @@ local buff_tweak_data = {
 	sienna_adept_passive_overcharge_charge_speed_increased_buff = {
 		multiplier = -0.1,
 	},
-	tranquility = {
-		multiplier = 3,
+	sienna_adept_passive_ranged_damage = {
+		multiplier = 0.1,
 	},
 	sienna_adept_vanguard = {},
 	sienna_adept_bloodlust = {},
@@ -154,6 +154,9 @@ local buff_tweak_data = {
 	sienna_unchained_ability_cooldown_on_damage_taken = {
 		bonus = 0.5,
 	},
+	sienna_unchained_activated_ability = {
+		duration = 2,
+	},
 	sienna_unchained_passive = {
 		multiplier = -0.5,
 	},
@@ -164,20 +167,36 @@ local buff_tweak_data = {
 		max_stacks = 5,
 		multiplier = 0.12,
 	},
-	sienna_unchained_activated_ability = {
-		duration = 2,
+	sienna_unchained_attack_speed_on_high_overcharge = {
+		chunk_size = 6,
 	},
-	sienna_unchained_push_arc_buff = {
-		multiplier = 0.7,
+	sienna_unchained_attack_speed_on_high_overcharge_buff = {
+		max_stacks = 5,
+		multiplier = 0.03,
 	},
 	sienna_unchained_vanguard = {},
 	sienna_unchained_reaper = {},
 	sienna_unchained_conqueror = {},
-	sienna_unchained_attack_speed_on_high_overcharge_buff = {
-		multiplier = 0.15,
+	sienna_unchained_ranged_charge_speed_increased_cost = {
+		max_stacks_description = 10,
+	},
+	sienna_unchained_ranged_charge_speed_buff = {
+		multiplier = -0.5,
+	},
+	sienna_unchained_ranged_charge_cost_buff = {
+		multiplier = 0.5,
+	},
+	sienna_unchained_cdr_on_high_overcharge = {
+		min_overcharge = 0.8,
+		update_frequency = 1,
+	},
+	sienna_unchained_cdr_on_high_overcharge_buff = {
+		bonus = 0.025,
+		description_multiplier = 0.1,
+		max_stacks = 15,
 	},
 	sienna_unchained_exploding_burning_enemies = {
-		display_proc_chance = 0.25,
+		proc_chance = 0.25,
 	},
 	sienna_unchained_passive_overcharged_blocks = {
 		multiplier = 0.5,
@@ -204,6 +223,15 @@ local buff_tweak_data = {
 	sienna_unchained_reduced_overcharge = {
 		multiplier = -0.1,
 	},
+	sienna_unchained_free_burn_push_buff = {
+		max_stacks = 2,
+	},
+	sienna_unchained_activated_ability_power_on_overcharge_vented_buff = {
+		duration = 10,
+		max_stacks = 5,
+		multiplier = 0.05,
+		stack_threshold = 0.16,
+	},
 	sienna_unchained_activated_ability_pulse = {
 		duration = 10,
 	},
@@ -212,7 +240,7 @@ local buff_tweak_data = {
 		heal_amount_versus = 20,
 	},
 	sienna_unchained_activated_ability_power_on_enemies_hit_buff = {
-		duration = 15,
+		duration = 10,
 		max_stacks = 5,
 		multiplier = 0.05,
 	},
@@ -768,7 +796,8 @@ TalentBuffTemplates.bright_wizard = {
 	sienna_adept_activated_ability_cooldown = {
 		buffs = {
 			{
-				stat_buff = "activated_cooldown",
+				apply_buff_func = "add_modify_ability_max_cooldown",
+				remove_buff_func = "remove_modify_ability_max_cooldown",
 			},
 		},
 	},
@@ -831,6 +860,21 @@ TalentBuffTemplates.bright_wizard = {
 			},
 		},
 	},
+	sienna_unchained_attack_speed_on_high_overcharge = {
+		buffs = {
+			{
+				buff_to_add = "sienna_unchained_attack_speed_on_high_overcharge_buff",
+				update_func = "activate_server_buff_stacks_based_on_overcharge_chunks",
+			},
+		},
+	},
+	sienna_unchained_attack_speed_on_high_overcharge_buff = {
+		buffs = {
+			{
+				stat_buff = "attack_speed",
+			},
+		},
+	},
 	sienna_unchained_vanguard = {
 		buffs = {
 			{
@@ -870,45 +914,137 @@ TalentBuffTemplates.bright_wizard = {
 			},
 		},
 	},
-	sienna_unchained_attack_speed_on_high_overcharge = {
+	sienna_unchained_ranged_charge_speed_increased_cost = {
 		buffs = {
 			{
-				buff_to_add = "sienna_unchained_attack_speed_on_high_overcharge_buff",
-				chunk_size = 20,
-				max_stacks = 1,
-				update_func = "activate_buff_stacks_based_on_overcharge_chunks",
-			},
-		},
-	},
-	sienna_unchained_attack_speed_on_high_overcharge_buff = {
-		buffs = {
-			{
-				icon = "sienna_unchained_attack_speed_on_high_overcharge",
-				max_stacks = 1,
-				stat_buff = "attack_speed",
-			},
-		},
-	},
-	sienna_unchained_burn_push = {
-		buffs = {
-			{
-				buff_func = "sienna_burn_push_on_charged_attacks",
-				buff_to_add = "sienna_unchained_push_arc_buff",
-				event = "on_hit",
-				perks = {
-					buff_perks.sienna_unchained_burn_push,
+				buff_func = "sienna_unchained_ranged_charge_speed_increased_cost",
+				buff_to_add = "sienna_unchained_ranged_charge_speed_increased_cost_counter",
+				event = "on_melee_hit",
+				valid_attack_types = {
+					heavy_attack = true,
+					light_attack = true,
 				},
 			},
 		},
 	},
-	sienna_unchained_push_arc_buff = {
+	sienna_unchained_ranged_charge_speed_increased_cost_counter = {
 		buffs = {
 			{
-				buff_func = "sienna_burn_push_on_charged_attacks_remove",
-				event = "on_push",
-				icon = "sienna_unchained_burn_push",
+				icon = "sienna_unchained_activated_ability_radius",
+				is_cooldown = true,
+				max_stacks = 10,
+				on_max_stacks_func = "add_remove_buffs",
+				refresh_durations = true,
+				reset_on_max_stacks = true,
+				max_stack_data = {
+					buffs_to_add = {
+						"sienna_unchained_ranged_charge_speed_checker",
+						"sienna_unchained_ranged_charge_cost_checker",
+					},
+				},
+			},
+		},
+	},
+	sienna_unchained_ranged_charge_speed_checker = {
+		buffs = {
+			{
+				buff_to_add = "sienna_unchained_ranged_charge_speed_buff",
+				event = "on_charge_started",
+				icon = "sienna_unchained_activated_ability_radius",
 				max_stacks = 1,
-				stat_buff = "block_angle",
+				remove_buff_func = "add_buff",
+				remove_on_proc = true,
+				stat_buff = "reduced_ranged_charge_time",
+				multiplier = buff_tweak_data.sienna_unchained_ranged_charge_speed_buff.multiplier,
+			},
+		},
+	},
+	sienna_unchained_ranged_charge_speed_buff = {
+		buffs = {
+			{
+				event = "on_charge_finished",
+				icon = "sienna_unchained_activated_ability_radius",
+				max_stacks = 1,
+				remove_on_proc = true,
+				stat_buff = "reduced_ranged_charge_time",
+			},
+		},
+	},
+	sienna_unchained_ranged_charge_cost_checker = {
+		buffs = {
+			{
+				buff_to_add = "sienna_unchained_ranged_charge_cost_buff",
+				event = "on_charge_started",
+				max_stacks = 1,
+				remove_buff_func = "add_buff",
+				remove_on_proc = true,
+			},
+		},
+	},
+	sienna_unchained_ranged_charge_cost_buff = {
+		buffs = {
+			{
+				buff_func = "add_buff_remove_self_after_local",
+				buff_to_add = "sienna_unchained_ranged_charge_cost_grace_period",
+				event = "on_charge_finished",
+				max_stacks = 1,
+				stat_buff = "reduced_overcharge_from_charged_spells",
+			},
+		},
+	},
+	sienna_unchained_ranged_charge_cost_grace_period = {
+		buffs = {
+			{
+				duration = 0.5,
+				max_stacks = 1,
+				refresh_durations = true,
+				stat_buff = "reduced_overcharge_from_charged_spells",
+				multiplier = buff_tweak_data.sienna_unchained_ranged_charge_cost_buff.multiplier,
+			},
+		},
+	},
+	sienna_unchained_cdr_on_high_overcharge = {
+		buffs = {
+			{
+				buff_to_add = "sienna_unchained_cdr_on_high_overcharge_buff",
+				update_func = "sienna_unchained_cdr_on_high_overcharge",
+			},
+		},
+	},
+	sienna_unchained_cdr_on_high_overcharge_buff = {
+		buffs = {
+			{
+				buff_func = "reduce_activated_ability_cooldown",
+				event = "on_hit",
+				icon = "sienna_unchained_cooldown_high_overcharge",
+				refresh_durations = true,
+			},
+		},
+	},
+	sienna_unchained_cdr_on_high_overcharge_grace_period_buff = {
+		buffs = {
+			{
+				buff_func = "reduce_activated_ability_cooldown",
+				duration = 0.5,
+				event = "on_hit",
+				icon = "sienna_unchained_cooldown_high_overcharge",
+				refresh_durations = true,
+				refresh_other_stacks_on_remove = true,
+				bonus = buff_tweak_data.sienna_unchained_cdr_on_high_overcharge_buff.bonus,
+				multiplier = buff_tweak_data.sienna_unchained_cdr_on_high_overcharge_buff.multiplier,
+				max_stacks = buff_tweak_data.sienna_unchained_cdr_on_high_overcharge_buff.max_stacks,
+			},
+		},
+	},
+	sienna_unchained_cdr_on_high_overcharge_converter = {
+		buffs = {
+			{
+				update_func = "sienna_unchained_cdr_on_high_overcharge_converter",
+				buffs_to_add = {
+					"sienna_unchained_cdr_on_high_overcharge_buff",
+					"sienna_unchained_cdr_on_high_overcharge_grace_period_buff",
+				},
+				min_overcharge = buff_tweak_data.sienna_unchained_cdr_on_high_overcharge.min_overcharge,
 			},
 		},
 	},
@@ -917,7 +1053,6 @@ TalentBuffTemplates.bright_wizard = {
 			{
 				buff_func = "sienna_on_kill_explosion",
 				event = "on_kill",
-				proc_chance = 0.4,
 			},
 		},
 	},
@@ -952,6 +1087,8 @@ TalentBuffTemplates.bright_wizard = {
 			{
 				icon = "sienna_unchained_reduced_damage_taken_after_venting",
 				refresh_durations = true,
+				refresh_other_stacks_on_remove = true,
+				refresh_other_stacks_on_remove_duration = 3,
 				stat_buff = "damage_taken",
 			},
 		},
@@ -960,6 +1097,8 @@ TalentBuffTemplates.bright_wizard = {
 		buffs = {
 			{
 				refresh_durations = true,
+				refresh_other_stacks_on_remove = true,
+				refresh_other_stacks_on_remove_duration = 3,
 				stat_buff = "reduced_overcharge_from_passive",
 			},
 		},
@@ -968,6 +1107,42 @@ TalentBuffTemplates.bright_wizard = {
 		buffs = {
 			{
 				stat_buff = "damage_taken_burning_enemy",
+			},
+		},
+	},
+	sienna_unchained_free_burn_push = {
+		buffs = {
+			{
+				buff_func = "add_buff_local",
+				buff_to_add = "sienna_unchained_free_burn_push_buff",
+				event = "on_block",
+				perks = {
+					buff_perks.sienna_unchained_burn_push,
+				},
+			},
+		},
+	},
+	sienna_unchained_free_burn_push_buff = {
+		buffs = {
+			{
+				icon = "sienna_unchained_burn_push",
+				perks = {
+					buff_perks.no_push_fatigue_cost,
+				},
+			},
+		},
+	},
+	sienna_unchained_free_burn_push_remover = {
+		buffs = {
+			{
+				buff_func = "remove_buff_stack",
+				event = "on_push_used",
+				remove_buff_stack_data = {
+					{
+						buff_to_remove = "sienna_unchained_free_burn_push_buff",
+						num_stacks = 1,
+					},
+				},
 			},
 		},
 	},
@@ -985,7 +1160,7 @@ TalentBuffTemplates.bright_wizard = {
 		buffs = {
 			{
 				frequency = 0.5,
-				icon = "sienna_unchained_attack_speed_on_high_overcharge",
+				icon = "sienna_unchained_vent_overheat_on_low_health",
 				update_func = "sienna_unchained_health_to_cooldown_update",
 			},
 		},
@@ -1000,9 +1175,10 @@ TalentBuffTemplates.bright_wizard = {
 	sienna_unchained_activated_ability_pulse = {
 		buffs = {
 			{
-				icon = "unchained_6_1",
+				apply_buff_func = "sienna_unchained_activated_ability_pulse_vfx",
 				max_stacks = 1,
 				pulse_frequency = 0.5,
+				reapply_buff_func = "sienna_unchained_activated_ability_pulse_vfx",
 				refresh_durations = true,
 				remove_buff_func = "sienna_unchained_activated_ability_pulse_remove",
 				update_func = "sienna_unchained_activated_ability_pulse_update",
@@ -1023,6 +1199,15 @@ TalentBuffTemplates.bright_wizard = {
 		buffs = {
 			{
 				icon = "sienna_unchained_activated_ability_radius",
+				refresh_durations = true,
+				stat_buff = "power_level",
+			},
+		},
+	},
+	sienna_unchained_activated_ability_power_on_overcharge_vented_buff = {
+		buffs = {
+			{
+				icon = "unchained_6_1",
 				refresh_durations = true,
 				stat_buff = "power_level",
 			},
@@ -1102,8 +1287,8 @@ TalentTrees.bright_wizard = {
 			"sienna_unchained_thp_smiter",
 		},
 		{
-			"sienna_unchained_attack_speed_on_high_overcharge",
-			"sienna_unchained_burn_push_2",
+			"sienna_unchained_ranged_charge_speed_increased_cost",
+			"sienna_unchained_cdr_on_high_overcharge",
 			"sienna_unchained_exploding_burning_enemies",
 		},
 		{
@@ -1118,12 +1303,12 @@ TalentTrees.bright_wizard = {
 		},
 		{
 			"sienna_unchained_burning_enemies_reduced_damage",
-			"sienna_unchained_health_to_ult",
+			"sienna_unchained_burn_push_2",
 			"sienna_unchained_reduced_overcharge",
 		},
 		{
-			"sienna_unchained_activated_ability_power_on_enemies_hit",
 			"sienna_unchained_activated_ability_fire_aura",
+			"sienna_unchained_health_to_ult",
 			"sienna_unchained_activated_ability_temp_health",
 		},
 	},
@@ -1333,6 +1518,9 @@ Talents.bright_wizard = {
 			},
 			{
 				value = buff_tweak_data.sienna_scholar_damage_taken_on_elite_or_special_kill_buff.duration,
+			},
+			{
+				value = buff_tweak_data.sienna_scholar_damage_taken_on_elite_or_special_kill_buff.max_stacks,
 			},
 		},
 		buffs = {
@@ -1885,43 +2073,60 @@ Talents.bright_wizard = {
 		},
 	},
 	{
-		description = "sienna_unchained_attack_speed_on_high_overcharge_desc",
-		icon = "sienna_unchained_attack_speed_on_high_overcharge",
-		name = "sienna_unchained_attack_speed_on_high_overcharge",
+		buffer = "client",
+		description = "sienna_unchained_ranged_charge_speed_increased_cost_desc",
+		icon = "sienna_unchained_activated_ability_radius",
+		name = "sienna_unchained_ranged_charge_speed_increased_cost",
 		num_ranks = 1,
 		description_values = {
 			{
+				value = buff_tweak_data.sienna_unchained_ranged_charge_speed_increased_cost.max_stacks_description,
+			},
+			{
 				value_type = "percent",
-				value = buff_tweak_data.sienna_unchained_attack_speed_on_high_overcharge_buff.multiplier,
+				value = buff_tweak_data.sienna_unchained_ranged_charge_speed_buff.multiplier,
 			},
 		},
 		buffs = {
-			"sienna_unchained_attack_speed_on_high_overcharge",
+			"sienna_unchained_ranged_charge_speed_increased_cost",
 		},
 	},
 	{
-		buffer = "both",
-		description = "sienna_unchained_burn_push_desc_2",
-		icon = "sienna_unchained_burn_push",
-		name = "sienna_unchained_burn_push_2",
+		buffer = "client",
+		description = "sienna_unchained_cdr_on_high_overcharge_desc",
+		icon = "sienna_unchained_cooldown_high_overcharge",
+		name = "sienna_unchained_cdr_on_high_overcharge",
 		num_ranks = 1,
 		description_values = {
 			{
 				value_type = "percent",
-				value = buff_tweak_data.sienna_unchained_push_arc_buff.multiplier,
+				value = buff_tweak_data.sienna_unchained_cdr_on_high_overcharge.min_overcharge,
+			},
+			{
+				value_type = "percent",
+				value = buff_tweak_data.sienna_unchained_cdr_on_high_overcharge_buff.description_multiplier,
+			},
+			{
+				value = buff_tweak_data.sienna_unchained_cdr_on_high_overcharge_buff.max_stacks,
 			},
 		},
 		buffs = {
-			"sienna_unchained_burn_push",
+			"sienna_unchained_cdr_on_high_overcharge",
+			"sienna_unchained_cdr_on_high_overcharge_converter",
 		},
 	},
 	{
 		buffer = "server",
-		description = "sienna_unchained_exploding_burning_enemies_desc",
+		description = "sienna_unchained_exploding_burning_enemies_desc_2",
 		icon = "sienna_unchained_exploding_burning_enemies",
 		name = "sienna_unchained_exploding_burning_enemies",
 		num_ranks = 1,
-		description_values = {},
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.sienna_unchained_exploding_burning_enemies.proc_chance,
+			},
+		},
 		buffs = {
 			"sienna_unchained_exploding_burning_enemies",
 		},
@@ -2004,7 +2209,23 @@ Talents.bright_wizard = {
 	},
 	{
 		buffer = "both",
-		description = "sienna_unchained_health_to_ult_desc",
+		description = "sienna_unchained_burn_push_desc_3",
+		icon = "sienna_unchained_burn_push",
+		name = "sienna_unchained_burn_push_2",
+		num_ranks = 1,
+		description_values = {
+			{
+				value = buff_tweak_data.sienna_unchained_free_burn_push_buff.max_stacks,
+			},
+		},
+		buffs = {
+			"sienna_unchained_free_burn_push",
+			"sienna_unchained_free_burn_push_remover",
+		},
+	},
+	{
+		buffer = "both",
+		description = "sienna_unchained_health_to_ult_desc_2",
 		icon = "sienna_unchained_vent_overheat_on_low_health",
 		name = "sienna_unchained_health_to_ult",
 		num_ranks = 1,
@@ -2030,33 +2251,22 @@ Talents.bright_wizard = {
 	},
 	{
 		buffer = "server",
-		description = "sienna_unchained_activated_ability_power_on_enemies_hit_desc",
-		icon = "sienna_unchained_activated_ability_radius",
-		name = "sienna_unchained_activated_ability_power_on_enemies_hit",
-		num_ranks = 1,
-		description_values = {
-			{
-				value_type = "percent",
-				value = buff_tweak_data.sienna_unchained_activated_ability_power_on_enemies_hit_buff.multiplier,
-			},
-			{
-				value = buff_tweak_data.sienna_unchained_activated_ability_power_on_enemies_hit_buff.duration,
-			},
-			{
-				value = buff_tweak_data.sienna_unchained_activated_ability_power_on_enemies_hit_buff.max_stacks,
-			},
-		},
-		buffs = {
-			"sienna_unchained_activated_ability_power_on_enemies_hit",
-		},
-	},
-	{
-		buffer = "server",
-		description = "sienna_unchained_activated_ability_fire_aura_desc",
+		description = "sienna_unchained_activated_ability_fire_aura_desc_2",
 		icon = "unchained_6_1",
 		name = "sienna_unchained_activated_ability_fire_aura",
 		num_ranks = 1,
 		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.sienna_unchained_activated_ability_power_on_overcharge_vented_buff.multiplier,
+			},
+			{
+				value_type = "percent",
+				value = buff_tweak_data.sienna_unchained_activated_ability_power_on_overcharge_vented_buff.stack_threshold,
+			},
+			{
+				value = buff_tweak_data.sienna_unchained_activated_ability_power_on_overcharge_vented_buff.max_stacks,
+			},
 			{
 				value = buff_tweak_data.sienna_unchained_activated_ability_pulse.duration,
 			},

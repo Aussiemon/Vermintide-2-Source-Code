@@ -2,6 +2,9 @@
 
 local TestifyInput = require("scripts/tests/testify_input")
 local TestifySnippets = require("scripts/tests/testify_snippets")
+local END_OF_LEVEL_REWARD_SLOT_TYPES = {
+	"loot_chest",
+}
 
 TestCases = {}
 
@@ -73,10 +76,10 @@ TestCases.equip_weapons = function (is_magic)
 				end
 
 				for _, weapon in pairs(weapons) do
-					local weapon_id = weapon.backend_id
+					local weapon_id = weapon.key .. "/" .. tostring(weapon.skin)
 
 					if not weapons_wielded[weapon_id] then
-						printf("[Testify] Wielding weapon %s (%s)", weapon.data.display_name, weapon_id)
+						printf("[Testify] Wielding weapon %s (%s)", weapon.data.display_name, weapon.backend_id)
 
 						weapons_wielded[weapon_id] = true
 
@@ -87,6 +90,8 @@ TestCases.equip_weapons = function (is_magic)
 				end
 			end
 		end
+
+		Testify:make_request("clear_backend_inventory")
 	end)
 end
 
@@ -135,6 +140,7 @@ TestCases.run_through_level = function (case_settings, skip_cinematic)
 		TestifySnippets.load_level({
 			level_key = level_key,
 		})
+		Testify:make_request("clear_backend_inventory", END_OF_LEVEL_REWARD_SLOT_TYPES)
 
 		if not skip_cinematic then
 			Testify:make_request("wait_for_cutscene_to_finish")
@@ -212,6 +218,7 @@ TestCases.run_through_level = function (case_settings, skip_cinematic)
 			result = result .. "End of level reached"
 		end
 
+		Testify:make_request("clear_backend_inventory", END_OF_LEVEL_REWARD_SLOT_TYPES)
 		Testify:make_request("post_telemetry_events")
 		TestifySnippets.wait(5)
 		print("[Testify] Level finished!")
@@ -237,6 +244,7 @@ TestCases.run_through_weave = function (case_settings)
 
 		Testify:make_request("set_game_mode_to_weave")
 		TestifySnippets.load_weave(weave_name)
+		Testify:make_request("clear_backend_inventory", END_OF_LEVEL_REWARD_SLOT_TYPES)
 
 		local end_screen_displayed = false
 		local main_path_point = 0
@@ -251,7 +259,7 @@ TestCases.run_through_weave = function (case_settings)
 
 		for i = 1, 3 do
 			bots_stuck_data[i] = {
-				Vector3Box(Vector3(-999, -999, -999)),
+				Vector3Box(-999, -999, -999),
 				os.time(),
 			}
 		end
@@ -300,6 +308,8 @@ TestCases.run_through_weave = function (case_settings)
 		end
 
 		if not Testify:make_request("is_end_zone_activated", end_zone_name) then
+			printf("[Testify] WEAVES TEST: End zone %s not activated. Spawning essence until it is.", end_zone_name)
+
 			result = result .. "Cheat to complete objectives\n"
 		end
 
@@ -367,6 +377,7 @@ TestCases.run_through_weave = function (case_settings)
 
 		Testify:make_request("post_telemetry_events")
 		Testify:make_request("make_game_ready_for_next_weave")
+		Testify:make_request("clear_backend_inventory", END_OF_LEVEL_REWARD_SLOT_TYPES)
 
 		return result
 	end)
@@ -598,6 +609,7 @@ TestCases.run_through_pvp_level = function (case_settings)
 		TestifySnippets.load_level({
 			level_key = level_key,
 		})
+		Testify:make_request("clear_backend_inventory", END_OF_LEVEL_REWARD_SLOT_TYPES)
 
 		local main_path_point = 0
 		local total_main_path_distance = Testify:make_request("total_main_path_distance")
@@ -694,6 +706,7 @@ TestCases.run_through_pvp_level = function (case_settings)
 			Testify:make_request("post_telemetry_events")
 		end
 
+		Testify:make_request("clear_backend_inventory", END_OF_LEVEL_REWARD_SLOT_TYPES)
 		TestifySnippets.wait(5)
 		print("[Testify] Level finished!")
 
@@ -796,6 +809,8 @@ TestCases.spawn_all_enemies = function (case_settings)
 
 		if result == "" then
 			result = "All minion units were spawned and killed"
+		else
+			Testify.expect:fail("bots_unable_to_kill", result)
 		end
 
 		return result
@@ -928,6 +943,7 @@ TestCases.equip_hats = function ()
 		TestifySnippets.load_level({
 			level_key = "inn_level",
 		})
+		Testify:make_request("clear_backend_inventory")
 		Testify:make_request("add_all_hats")
 		Testify:make_request("wait_for_playfab_response", "devGrantItems")
 
@@ -943,6 +959,8 @@ TestCases.equip_hats = function ()
 				Testify:make_request("close_hero_view")
 			end
 		end
+
+		Testify:make_request("clear_backend_inventory")
 	end)
 end
 

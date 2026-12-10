@@ -570,7 +570,7 @@ CareerSettings = {
 		activated_ability = ActivatedAbilitySettings.we_1,
 		passive_ability = PassiveAbilitySettings.we_1,
 		attributes = {
-			base_critical_strike_chance = 0.1,
+			base_critical_strike_chance = 0.05,
 			max_hp = 100,
 		},
 		video = {
@@ -1003,7 +1003,7 @@ CareerSettings = {
 		activated_ability = ActivatedAbilitySettings.wh_3,
 		passive_ability = PassiveAbilitySettings.wh_3,
 		attributes = {
-			base_critical_strike_chance = 0.1,
+			base_critical_strike_chance = 0.05,
 			max_hp = 125,
 		},
 		video = {

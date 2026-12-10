@@ -2328,11 +2328,11 @@ DamageProfileTemplates.shot_shotgun_ability = {
 	critical_strike = {
 		attack_armor_power_modifer = {
 			1,
-			0.1,
-			0.2,
-			0.25,
+			0.5,
+			0.4,
+			0.5,
 			1,
-			0.025,
+			0.015,
 		},
 		impact_armor_power_modifer = {
 			1,
@@ -2346,10 +2346,10 @@ DamageProfileTemplates.shot_shotgun_ability = {
 	armor_modifier_near = {
 		attack = {
 			1,
-			0.1,
-			0.2,
-			0.25,
-			1,
+			0.4,
+			0.3,
+			0.4,
+			0.4,
 			0,
 		},
 		impact = {
@@ -2380,23 +2380,23 @@ DamageProfileTemplates.shot_shotgun_ability = {
 		},
 	},
 	cleave_distribution = {
-		attack = 0.3,
-		impact = 0.3,
+		attack = 0.4,
+		impact = 0.4,
 	},
 	default_target = {
-		attack_template = "shot_sniper",
+		attack_template = "shot_shotgun",
 		boost_curve_coefficient = 0.25,
 		boost_curve_coefficient_headshot = 0.25,
 		boost_curve_type = "ninja_curve",
 		power_distribution_near = {
-			attack = 0.5,
+			attack = 0.3,
 			impact = 0.5,
 		},
 		power_distribution_far = {
-			attack = 0.25,
-			impact = 0.25,
+			attack = 0.05,
+			impact = 0.05,
 		},
-		range_modifier_settings = sniper_dropoff_ranges,
+		range_modifier_settings = machinegun_dropoff_ranges,
 	},
 }
 DamageProfileTemplates.arrow_sniper_kruber = {
@@ -4580,6 +4580,67 @@ DamageProfileTemplates.fireball_charged_explosion_glance.default_target.attack_t
 DamageProfileTemplates.fireball_charged_explosion_glance.default_target.damage_type = "drakegun_glance"
 DamageProfileTemplates.fireball_charged_explosion_glance.default_target.dot_template_name = "burning_dot_1tick"
 DamageProfileTemplates.fireball_charged_explosion_glance.default_target.dot_balefire_variant = true
+DamageProfileTemplates.sienna_unchained_burning_enemies_explosion = {
+	charge_value = "aoe",
+	is_explosion = true,
+	no_stagger_damage_reduction_ranged = true,
+	armor_modifier = {
+		attack = {
+			0,
+			0,
+			0,
+			0,
+			0,
+		},
+		impact = {
+			1,
+			0.5,
+			0.5,
+			1,
+			0.5,
+		},
+	},
+	default_target = {
+		attack_template = "drakegun",
+		damage_type = "drakegun",
+		dot_balefire_variant = true,
+		dot_template_name = "burning_dot_unchained_burning_enemies_explosion",
+		power_distribution = {
+			attack = 0,
+			impact = 0.4,
+		},
+	},
+}
+DamageProfileTemplates.sienna_unchained_burning_enemies_explosion_glance = {
+	charge_value = "aoe",
+	no_stagger_damage_reduction_ranged = true,
+	armor_modifier = {
+		attack = {
+			0,
+			0,
+			0,
+			0,
+			0,
+		},
+		impact = {
+			0,
+			0,
+			0,
+			0,
+			0,
+		},
+	},
+	default_target = {
+		attack_template = "drakegun",
+		damage_type = "drakegun",
+		dot_balefire_variant = true,
+		dot_template_name = "burning_dot_unchained_burning_enemies_explosion",
+		power_distribution = {
+			attack = 0,
+			impact = 0,
+		},
+	},
+}
 DamageProfileTemplates.overcharge_explosion_strong_ability = {
 	charge_value = "ability",
 	is_explosion = true,
@@ -5196,6 +5257,37 @@ DamageProfileTemplates.scythe_special_dot_damage = {
 		power_distribution = {
 			attack = 0.025,
 			impact = 0.025,
+		},
+	},
+}
+DamageProfileTemplates.sienna_unchained_burning_enemies_explosion_dot_damage = {
+	charge_value = "n/a",
+	is_dot = true,
+	no_stagger = true,
+	no_stagger_damage_reduction_ranged = true,
+	default_target = {
+		damage_type = "burninating",
+		armor_modifier = {
+			attack = {
+				0.8,
+				0.75,
+				3,
+				1,
+				1,
+				0.5,
+			},
+			impact = {
+				1,
+				0,
+				0,
+				1,
+				1,
+				0,
+			},
+		},
+		power_distribution = {
+			attack = 0.01,
+			impact = 0.01,
 		},
 	},
 }

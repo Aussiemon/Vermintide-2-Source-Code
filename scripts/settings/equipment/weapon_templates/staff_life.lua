@@ -247,6 +247,7 @@ weapon_template.actions = {
 			is_spell = true,
 			kind = "spirit_storm",
 			overcharge_amount = 10,
+			overcharge_type = "spirit_storm",
 			player_target_buff = "staff_life_player_target_cooldown",
 			total_time = 1,
 			weapon_action_hand = "left",

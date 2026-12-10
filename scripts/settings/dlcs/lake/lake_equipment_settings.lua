@@ -20,12 +20,12 @@ settings.default_items = {
 	es_bastard_sword = {
 		description = "description_default_witch_hunter_wh_1h_falchions",
 		display_name = "es_bastard_sword_blacksmith_name",
-		inventory_icon = "icon_wpn_emp_gk_sword_01_t1",
+		inventory_icon = "icon_es_bastard_sword_skin_01",
 	},
 	es_sword_shield_breton = {
 		description = "description_default_witch_hunter_wh_1h_falchions",
 		display_name = "es_1h_sword_shield_breton_blacksmith_name",
-		inventory_icon = "icon_wpn_emp_gk_sword_01_t1_wpn_emp_gk_shield_03",
+		inventory_icon = "icon_es_sword_shield_breton_skin_01",
 	},
 }
 settings.damage_profile_template_files_names = {

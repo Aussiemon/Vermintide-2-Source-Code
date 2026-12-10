@@ -41,8 +41,7 @@ ActionBlock.client_owner_start_action = function (self, new_action, t)
 	local status_extension = self._status_extension
 
 	status_extension:set_blocking(true)
-
-	status_extension.timed_block = t + 0.5
+	status_extension:start_timed_block(t)
 end
 
 ActionBlock.client_owner_post_update = function (self, dt, t, world, can_damage)

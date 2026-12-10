@@ -2111,12 +2111,9 @@ local IGNORED_SHARED_DAMAGE_TYPES = {
 	suicide = true,
 	wounded_dot = true,
 }
-local INVALID_DAMAGE_TO_OVERHEAT_DAMAGE_SOURCES = {
-	ground_impact = true,
-	life_drain = true,
-	life_tap = true,
-	overcharge = true,
-	temporary_health_degen = true,
+local VALID_DAMAGE_TO_OVERHEAT_DAMAGE_SOURCES = {
+	chaos_troll = true,
+	skaven_stormfiend = true,
 }
 local INVALID_GROMRIL_DAMAGE_SOURCE = {
 	ground_impact = true,
@@ -2196,9 +2193,10 @@ DamageUtils.apply_buffs_to_damage = function (current_damage, attacked_unit, att
 			local is_disabled = status_extension:is_disabled()
 
 			if not is_disabled then
-				local valid_damage_to_overheat = not INVALID_DAMAGE_TO_OVERHEAT_DAMAGE_SOURCES[damage_source]
+				local valid_damage_to_overheat = VALID_DAMAGE_TO_OVERHEAT_DAMAGE_SOURCES[damage_source]
+				local is_enemy = Managers.state.side:is_enemy(attacker_unit, attacked_unit) or Managers.state.side:is_enemy(source_attacker_unit, attacked_unit) or Managers.state.side:is_enemy(damage_source, attacked_unit) or valid_damage_to_overheat
 
-				if valid_damage_to_overheat and damage > 0 and not is_knocked_down then
+				if is_enemy and damage > 0 and not is_knocked_down then
 					local original_damage = damage
 					local new_damage = buff_extension:apply_buffs_to_value(damage, "damage_taken_to_overcharge")
 

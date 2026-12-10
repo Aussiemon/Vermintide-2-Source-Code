@@ -339,7 +339,7 @@ settings.buff_templates = {
 		buffs = {
 			{
 				duration = 40,
-				icon = "icon_wpn_we_life_staff_01",
+				icon = "icon_we_life_staff_skin_01",
 				is_cooldown = true,
 				name = "staff_life_player_target_cooldown",
 				priority_buff = true,
@@ -643,7 +643,7 @@ settings.buff_function_templates = {
 				local network_transmit = network_manager.network_transmit
 				local unit_id = network_manager:unit_game_object_id(unit)
 
-				network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+				network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 			end
 
 			Managers.state.camera:set_mood("gutter_runner_f", buff, false)

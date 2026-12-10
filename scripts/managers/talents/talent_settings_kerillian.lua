@@ -10,14 +10,14 @@ local buff_tweak_data = {
 	kerillian_shade_ability_cooldown_on_damage_taken = {
 		bonus = 0.2,
 	},
+	kerillian_shade_activated_ability = {
+		duration = 5,
+	},
 	kerillian_shade_passive = {
 		bonus = 1,
 	},
 	kerillian_shade_passive_crit = {
 		bonus = 0.05,
-	},
-	kerillian_shade_activated_ability = {
-		duration = 5,
 	},
 	kerillian_shade_activated_ability_quick_cooldown_buff = {
 		multiplier = -0.45,
@@ -29,16 +29,24 @@ local buff_tweak_data = {
 	kerillian_shade_regrowth = {},
 	kerillian_shade_bloodlust = {},
 	kerillian_shade_conqueror = {},
+	kerillian_shade_increased_critical_strike_damage = {
+		multiplier = 0.5,
+	},
 	kerillian_shade_increased_damage_on_poisoned_or_bleeding_enemy = {
 		multiplier = 0.2,
 	},
-	kerillian_shade_increased_critical_strike_damage = {
-		multiplier = 0.5,
+	kerillian_shade_increased_parry_window = {
+		multiplier = 1,
 	},
 	kerillian_shade_stacking_headshot_damage_on_headshot_buff = {
 		duration = 10,
 		max_stacks = 10,
 		multiplier = 0.1,
+	},
+	kerillian_shade_stacking_crit_chance_on_headshot_buff = {
+		bonus = 0.03,
+		duration = 8,
+		max_stacks = 4,
 	},
 	kerillian_shade_headshot_backstab_counter = {
 		max_stacks = 2,
@@ -57,10 +65,10 @@ local buff_tweak_data = {
 		max_stacks = 2,
 	},
 	kerillian_shade_backstabs_replenishes_ammunition = {
-		bonus = 1,
+		bonus_fraction = 0.1,
 	},
 	kerillian_shade_backstabs_replenishes_ammunition_cooldown = {
-		duration = 2,
+		duration = 10,
 	},
 	kerillian_shade_backstabs_free_shot_buff = {
 		max_stacks = 3,
@@ -71,8 +79,16 @@ local buff_tweak_data = {
 	kerillian_shade_activated_ability_short_blocker = {
 		duration = 5,
 	},
-	kerillian_shade_movement_speed = {
-		multiplier = 1.1,
+	kerillian_shade_movement_speed_on_stealth_enter_buff = {
+		duration = 1.5,
+		multiplier = 1.3,
+	},
+	kerillian_shade_dodge_speed_buff = {
+		multiplier = 1.5,
+	},
+	kerillian_shade_blur_stealth_duration = {
+		bonus_fraction = 0.5,
+		new_duration = 2.25,
 	},
 	kerillian_shade_movement_speed_on_critical_hit_buff = {
 		duration = 5,
@@ -91,6 +107,12 @@ local buff_tweak_data = {
 	kerillian_shade_activated_ability_move_speed = {
 		duration = 12,
 		multiplier = 1.2,
+	},
+	kerillian_shade_activated_ability_enter_blur_cooldown = {
+		multiplier = -0.4,
+	},
+	kerillian_shade_activated_ability_extra_charge = {
+		bonus = 1,
 	},
 	kerillian_shade_ult_invis = {
 		duration = 3,
@@ -116,6 +138,9 @@ local buff_tweak_data = {
 	kerillian_maidenguard_ability_cooldown_on_damage_taken = {
 		bonus = 0.5,
 	},
+	kerillian_maidenguard_activated_ability = {
+		duration = 0.45,
+	},
 	kerillian_maidenguard_passive_dodge = {
 		multiplier = 1.15,
 	},
@@ -129,13 +154,10 @@ local buff_tweak_data = {
 		multiplier = -0.2,
 	},
 	kerillian_maidenguard_passive_stamina_regen_aura = {
-		range = 5,
+		range = 10,
 	},
 	kerillian_maidenguard_passive_stamina_regen_buff = {
 		multiplier = 1,
-	},
-	kerillian_maidenguard_activated_ability = {
-		duration = 0.45,
 	},
 	kerillian_maidenguard_reaper = {},
 	kerillian_maidenguard_bloodlust = {},
@@ -154,7 +176,8 @@ local buff_tweak_data = {
 		multiplier = 0.15,
 	},
 	kerillian_maidenguard_power_on_dodge = {
-		multiplier = 0.1,
+		duration = 3,
+		multiplier = 0.15,
 	},
 	kerillian_maidenguard_speed_on_block_buff = {
 		multiplier = 0.3,
@@ -184,6 +207,9 @@ local buff_tweak_data = {
 	},
 	kerillian_maidenguard_activated_ability_damage = {
 		multiplier = 1,
+	},
+	kerillian_maidenguard_activated_ability_damage_extra_charge = {
+		bonus = 1,
 	},
 	kerillian_maidenguard_activated_ability_invis_duration = {
 		duration = 2,
@@ -228,16 +254,16 @@ local buff_tweak_data = {
 		bonus = 1,
 		duration = 10,
 	},
-	kerillian_waywatcher_movement_speed_on_special_kill_buff = {
-		duration = 10,
-		multiplier = 1.15,
-	},
 	kerillian_waywatcher_improved_regen = {
 		bonus = 3,
 		display_multiplier = 0.5,
 	},
 	kerillian_waywatcher_passive_cooldown_restore = {
 		display_multiplier = 0.05,
+	},
+	kerillian_waywatcher_movement_speed_on_special_kill_buff = {
+		duration = 10,
+		multiplier = 1.15,
 	},
 	kerillian_waywatcher_activated_ability_cooldown = {
 		multiplier = -0.2,
@@ -460,6 +486,13 @@ TalentBuffTemplates.wood_elf = {
 			},
 		},
 	},
+	kerillian_shade_increased_parry_window = {
+		buffs = {
+			{
+				stat_buff = "timed_block_duration",
+			},
+		},
+	},
 	kerillian_shade_increased_damage_on_poisoned_or_bleeding_enemy = {
 		buffs = {
 			{
@@ -489,6 +522,24 @@ TalentBuffTemplates.wood_elf = {
 				icon = "kerillian_shade_stacking_headshot_damage_on_headshot",
 				refresh_durations = true,
 				stat_buff = "headshot_multiplier",
+			},
+		},
+	},
+	kerillian_shade_stacking_crit_chance_on_headshot = {
+		buffs = {
+			{
+				buff_func = "add_buff_on_headshot",
+				buff_to_add = "kerillian_shade_stacking_crit_chance_on_headshot_buff",
+				event = "on_hit",
+			},
+		},
+	},
+	kerillian_shade_stacking_crit_chance_on_headshot_buff = {
+		buffs = {
+			{
+				icon = "kerillian_shade_stacking_headshot_damage_on_headshot",
+				refresh_durations = true,
+				stat_buff = "critical_strike_chance",
 			},
 		},
 	},
@@ -568,13 +619,17 @@ TalentBuffTemplates.wood_elf = {
 		buffs = {
 			{
 				buff_func = "shade_backstab_ammo_gain",
-				event = "on_backstab",
+				event = "on_kill_elite_special",
 			},
 		},
 	},
 	kerillian_shade_backstabs_replenishes_ammunition_cooldown = {
 		buffs = {
-			{},
+			{
+				icon = "kerillian_shade_backstabs_replenishes_ammunition",
+				is_cooldown = true,
+				max_stacks = 1,
+			},
 		},
 	},
 	kerillian_shade_passive_stealth_on_backstab_kill = {
@@ -612,14 +667,49 @@ TalentBuffTemplates.wood_elf = {
 			},
 		},
 	},
-	kerillian_shade_movement_speed = {
+	kerillian_shade_dodge_speed_parry = {
+		buffs = {
+			{
+				buff_func = "add_buff",
+				buff_to_add = "kerillian_shade_dodge_speed",
+				event = "on_timed_block",
+			},
+		},
+	},
+	kerillian_shade_dodge_speed = {
+		buffs = {
+			{
+				buff_func = "shade_blur_dodge_buff",
+				buff_to_add = "kerillian_shade_dodge_speed_buff",
+				duration = 1.5,
+				event = "on_dodge",
+				max_stacks = 1,
+				refresh_durations = true,
+			},
+		},
+	},
+	kerillian_shade_dodge_speed_buff = {
 		buffs = {
 			{
 				apply_buff_func = "apply_movement_buff",
+				blocker_buff = "kerillian_shade_dodge_speed_blocker",
+				buff_func = "shade_blur_on_dodge_end",
+				event = "on_dodge_finished",
+				max_stacks = 1,
 				remove_buff_func = "remove_movement_buff",
 				path_to_movement_setting_to_modify = {
-					"move_speed",
+					"dodging",
+					"speed_modifier",
 				},
+			},
+		},
+	},
+	kerillian_shade_dodge_speed_blocker = {
+		buffs = {
+			{
+				buff_func = "remove_self",
+				event = "on_timed_block",
+				max_stacks = 1,
 			},
 		},
 	},
@@ -773,6 +863,21 @@ TalentBuffTemplates.wood_elf = {
 			},
 		},
 	},
+	kerillian_shade_activated_ability_enter_blur_cooldown = {
+		buffs = {
+			{
+				apply_buff_func = "add_modify_ability_max_cooldown",
+				remove_buff_func = "remove_modify_ability_max_cooldown",
+			},
+		},
+	},
+	kerillian_shade_activated_ability_extra_charge = {
+		buffs = {
+			{
+				stat_buff = "extra_ability_charges",
+			},
+		},
+	},
 	kerillian_maidenguard_ability_cooldown_on_hit = {
 		buffs = {
 			{
@@ -864,12 +969,24 @@ TalentBuffTemplates.wood_elf = {
 			},
 		},
 	},
-	kerillian_maidenguard_activated_ability_invis_duration = {
+	kerillian_maidenguard_activated_ability_untargetability = {
 		buffs = {
 			{
-				apply_buff_func = "start_maidenguard_ability_stealth",
-				icon = "maidenguard_6_1",
-				remove_buff_func = "end_maidenguard_ability_stealth",
+				apply_buff_func = "start_maidenguard_ability_grace_period",
+				max_stacks = 1,
+				refresh_durations = true,
+				remove_buff_func = "end_maidenguard_ability_grace_period",
+			},
+		},
+	},
+	kerillian_maidenguard_activated_ability_untargetability_grace = {
+		buffs = {
+			{
+				apply_buff_func = "start_maidenguard_ability_grace_period",
+				duration = 0.4,
+				max_stacks = 1,
+				refresh_durations = true,
+				remove_buff_func = "end_maidenguard_ability_grace_period",
 			},
 		},
 	},
@@ -931,7 +1048,7 @@ TalentBuffTemplates.wood_elf = {
 		buffs = {
 			{
 				buff_func = "maidenguard_reset_unharmed_buff",
-				event = "on_damage_taken",
+				event = "on_damage_taken_from_enemy",
 				icon = "kerillian_maidenguard_power_level_on_unharmed",
 				max_stacks = 1,
 				remove_on_proc = true,
@@ -1050,7 +1167,6 @@ TalentBuffTemplates.wood_elf = {
 	kerillian_maidenguard_power_on_dodge = {
 		buffs = {
 			{
-				duration = 2,
 				icon = "maidenguard_4_2",
 				max_stacks = 1,
 				refresh_durations = true,
@@ -1153,6 +1269,17 @@ TalentBuffTemplates.wood_elf = {
 			},
 		},
 	},
+	kerillian_maidenguard_activated_ability_invis_duration = {
+		buffs = {
+			{
+				apply_buff_func = "start_maidenguard_ability_stealth",
+				icon = "maidenguard_6_1",
+				max_stacks = 1,
+				refresh_durations = true,
+				remove_buff_func = "end_maidenguard_ability_stealth",
+			},
+		},
+	},
 	kerillian_maidenguard_activated_ability_buff_on_enemy_hit = {
 		buffs = {
 			{
@@ -1181,6 +1308,13 @@ TalentBuffTemplates.wood_elf = {
 				buff_to_add = {
 					"kerillian_maidenguard_insta_ress_buff",
 				},
+			},
+		},
+	},
+	kerillian_maidenguard_activated_ability_damage_extra_charge = {
+		buffs = {
+			{
+				stat_buff = "extra_ability_charges",
 			},
 		},
 	},
@@ -1366,7 +1500,8 @@ TalentBuffTemplates.wood_elf = {
 	kerillian_waywatcher_activated_ability_cooldown = {
 		buffs = {
 			{
-				stat_buff = "activated_cooldown",
+				apply_buff_func = "add_modify_ability_max_cooldown",
+				remove_buff_func = "remove_modify_ability_max_cooldown",
 			},
 		},
 	},
@@ -1408,8 +1543,8 @@ TalentTrees.wood_elf = {
 		},
 		{
 			"kerillian_shade_increased_critical_strike_damage",
-			"kerillian_shade_increased_damage_on_poisoned_or_bleeding_enemy",
-			"kerillian_shade_stacking_headshot_damage_on_headshot",
+			"kerillian_shade_increased_parry_window",
+			"kerillian_shade_stacking_crit_chance_on_headshot",
 		},
 		{
 			"kerillian_shade_smiter_unbalance",
@@ -1424,11 +1559,11 @@ TalentTrees.wood_elf = {
 		{
 			"kerillian_shade_damage_reduction_on_critical_hit",
 			"kerillian_shade_movement_speed_on_critical_hit",
-			"kerillian_shade_movement_speed",
+			"kerillian_shade_blur_stealth_duration",
 		},
 		{
 			"kerillian_shade_activated_stealth_combo",
-			"kerillian_shade_activated_ability_phasing",
+			"kerillian_shade_activated_ability_enter_blur",
 			"kerillian_shade_activated_ability_restealth",
 		},
 	},
@@ -1588,6 +1723,22 @@ Talents.wood_elf = {
 		},
 	},
 	{
+		buffer = "client",
+		description = "kerillian_shade_increased_parry_window_desc",
+		icon = "kerillian_shade_activated_ability_cooldown",
+		name = "kerillian_shade_increased_parry_window",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.kerillian_shade_increased_parry_window.multiplier,
+			},
+		},
+		buffs = {
+			"kerillian_shade_increased_parry_window",
+		},
+	},
+	{
 		buffer = "server",
 		description = "kerillian_shade_increased_damage_on_poisoned_or_bleeding_enemy_desc",
 		icon = "shade_2_2",
@@ -1642,6 +1793,28 @@ Talents.wood_elf = {
 		},
 	},
 	{
+		buffer = "client",
+		description = "kerillian_shade_stacking_crit_chance_on_headshot_desc",
+		icon = "kerillian_shade_stacking_headshot_damage_on_headshot",
+		name = "kerillian_shade_stacking_crit_chance_on_headshot",
+		num_ranks = 1,
+		description_values = {
+			{
+				value_type = "percent",
+				value = buff_tweak_data.kerillian_shade_stacking_crit_chance_on_headshot_buff.bonus,
+			},
+			{
+				value = buff_tweak_data.kerillian_shade_stacking_crit_chance_on_headshot_buff.duration,
+			},
+			{
+				value = buff_tweak_data.kerillian_shade_stacking_crit_chance_on_headshot_buff.max_stacks,
+			},
+		},
+		buffs = {
+			"kerillian_shade_stacking_crit_chance_on_headshot",
+		},
+	},
+	{
 		buffer = "both",
 		description = "kerillian_shade_charged_backstabs_desc",
 		icon = "kerillian_shade_passive_improved",
@@ -1678,16 +1851,14 @@ Talents.wood_elf = {
 		},
 	},
 	{
-		description = "kerillian_shade_backstabs_replenishes_ammunition_desc_2",
+		description = "kerillian_shade_backstabs_replenishes_ammunition_desc_4",
 		icon = "kerillian_shade_backstabs_replenishes_ammunition",
 		name = "kerillian_shade_backstabs_replenishes_ammunition",
 		num_ranks = 1,
 		description_values = {
 			{
-				value = buff_tweak_data.kerillian_shade_backstabs_replenishes_ammunition.bonus,
-			},
-			{
-				value = buff_tweak_data.kerillian_shade_backstabs_replenishes_ammunition_cooldown.duration,
+				value_type = "percent",
+				value = buff_tweak_data.kerillian_shade_backstabs_replenishes_ammunition.bonus_fraction,
 			},
 		},
 		buffs = {
@@ -1695,19 +1866,17 @@ Talents.wood_elf = {
 		},
 	},
 	{
-		description = "kerillian_shade_movement_speed_desc",
-		icon = "kerillian_shade_movement_speed",
-		name = "kerillian_shade_movement_speed",
+		buffer = "server",
+		description = "kerillian_shade_blur_stealth_duration_desc",
+		icon = "kerillian_shade_perk_blur",
+		name = "kerillian_shade_blur_stealth_duration",
 		num_ranks = 1,
 		description_values = {
 			{
-				value_type = "baked_percent",
-				value = buff_tweak_data.kerillian_shade_movement_speed.multiplier,
+				value = buff_tweak_data.kerillian_shade_blur_stealth_duration.new_duration,
 			},
 		},
-		buffs = {
-			"kerillian_shade_movement_speed",
-		},
+		buffs = {},
 	},
 	{
 		description = "kerillian_shade_movement_speed_on_critical_hit_desc",
@@ -1763,24 +1932,23 @@ Talents.wood_elf = {
 		buffs = {},
 	},
 	{
-		description = "kerillian_shade_activated_ability_phasing_desc",
+		description = "kerillian_shade_activated_ability_enter_blur_desc_2",
 		icon = "kerillian_shade_activated_ability_dash",
-		name = "kerillian_shade_activated_ability_phasing",
+		name = "kerillian_shade_activated_ability_enter_blur",
 		num_ranks = 1,
 		description_values = {
 			{
-				value_type = "baked_percent",
-				value = buff_tweak_data.kerillian_shade_movespeed_buff.multiplier,
-			},
-			{
 				value_type = "percent",
-				value = buff_tweak_data.kerillian_shade_power_buff.multiplier,
+				value = buff_tweak_data.kerillian_shade_activated_ability_enter_blur_cooldown.multiplier,
 			},
 			{
-				value = buff_tweak_data.kerillian_shade_phasing_buff.duration,
+				value = buff_tweak_data.kerillian_shade_activated_ability_extra_charge.bonus,
 			},
 		},
-		buffs = {},
+		buffs = {
+			"kerillian_shade_activated_ability_enter_blur_cooldown",
+			"kerillian_shade_activated_ability_extra_charge",
+		},
 	},
 	{
 		description = "kerillian_shade_activated_ability_restealth_desc_3",
@@ -1931,7 +2099,7 @@ Talents.wood_elf = {
 	},
 	{
 		buffer = "both",
-		description = "kerillian_maidenguard_power_level_on_unharmed_desc",
+		description = "kerillian_maidenguard_power_level_on_unharmed_desc_2",
 		icon = "kerillian_maidenguard_power_level_on_unharmed",
 		name = "kerillian_maidenguard_power_level_on_unharmed",
 		num_ranks = 1,
@@ -1978,6 +2146,9 @@ Talents.wood_elf = {
 			{
 				value_type = "percent",
 				value = buff_tweak_data.kerillian_maidenguard_power_on_dodge.multiplier,
+			},
+			{
+				value = buff_tweak_data.kerillian_maidenguard_power_on_dodge.duration,
 			},
 		},
 		buffs = {
@@ -2098,12 +2269,18 @@ Talents.wood_elf = {
 	},
 	{
 		buffer = "both",
-		description = "kerillian_maidenguard_activated_ability_damage_desc_2",
+		description = "kerillian_maidenguard_activated_ability_damage_desc_3",
 		icon = "kerillian_maidenguard_activated_ability_damage",
 		name = "kerillian_maidenguard_activated_ability_damage",
 		num_ranks = 1,
-		description_values = {},
-		buffs = {},
+		description_values = {
+			{
+				value = buff_tweak_data.kerillian_maidenguard_activated_ability_damage_extra_charge.bonus,
+			},
+		},
+		buffs = {
+			"kerillian_maidenguard_activated_ability_damage_extra_charge",
+		},
 	},
 	{
 		buffer = "both",

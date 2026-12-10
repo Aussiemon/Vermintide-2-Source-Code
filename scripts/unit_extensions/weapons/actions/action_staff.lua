@@ -86,7 +86,7 @@ ActionStaff.fire = function (self, reason)
 	if overcharge_type then
 		local overcharge_amount = PlayerUnitStatusSettings.overcharge_values[overcharge_type]
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 	end
 
 	if self.ammo_extension and self.ammo_extension:can_reload() then

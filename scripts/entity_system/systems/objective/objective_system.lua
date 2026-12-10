@@ -137,9 +137,13 @@ ObjectiveSystem.deactivate_all_objectives = function (self)
 		if not extension.keep_alive then
 			self._objective_item_spawner:destroy_objective(objective_name)
 		end
-
-		active_objectives[idx] = nil
 	end
+
+	table.clear(self._active_objectives)
+	table.clear(self._active_root_objectives)
+	table.clear(self._active_leaf_objectives)
+
+	self._activated = false
 end
 
 ObjectiveSystem._destroy_all_sync_objects = function (self, ignore_kill_objectives)

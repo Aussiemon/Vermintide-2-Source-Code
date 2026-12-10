@@ -88,7 +88,7 @@ ActionHandgun.client_owner_post_update = function (self, dt, t, world, can_damag
 				overcharge_amount = 0
 			end
 
-			self.overcharge_extension:add_charge(overcharge_amount)
+			self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 		end
 
 		if self.uses_ability_cooldown then

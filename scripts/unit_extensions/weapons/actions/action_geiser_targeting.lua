@@ -74,6 +74,7 @@ ActionGeiserTargeting.client_owner_start_action = function (self, new_action, t)
 	end
 
 	self:_start_charge_sound()
+	self.buff_extension:trigger_procs("on_charge_started")
 
 	self.charge_value = 0
 end

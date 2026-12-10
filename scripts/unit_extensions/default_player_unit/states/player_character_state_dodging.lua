@@ -88,7 +88,7 @@ PlayerCharacterStateDodging.on_exit = function (self, unit, input, dt, context, 
 			local unit_id = network_manager:unit_game_object_id(unit)
 
 			self.status_extension:set_is_dodging(false)
-			network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+			network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 		end
 	end
 end
@@ -294,7 +294,7 @@ PlayerCharacterStateDodging.start_dodge = function (self, unit, t)
 		local unit_id = network_manager:unit_game_object_id(unit)
 
 		self.status_extension:set_is_dodging(true)
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, true, unit_id, 0, false)
 	end
 
 	local buff_extension = ScriptUnit.has_extension(unit, "buff_system")

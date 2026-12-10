@@ -63,6 +63,20 @@ local scenegraph_definition = {
 			0,
 		},
 	},
+	event_logo = {
+		horizontal_alignment = "center",
+		parent = "logo",
+		vertical_alignment = "top",
+		position = {
+			0,
+			-40,
+			2,
+		},
+		size = {
+			0,
+			0,
+		},
+	},
 	window_top_detail = {
 		horizontal_alignment = "center",
 		parent = "window",
@@ -163,6 +177,19 @@ local disable_with_gamepad = true
 local skip_side_detail = true
 local widget_definitions = {
 	logo = UIWidgets.create_simple_texture("hero_view_home_logo", "logo", nil, nil, nil, {
+		-234,
+		-236.39999999999998,
+		1,
+	}, {
+		468,
+		236.39999999999998,
+	}),
+	event_logo = UIWidgets.create_simple_texture("simple_rect_texture", "event_logo", nil, nil, {
+		86,
+		160,
+		0,
+		160,
+	}, {
 		-234,
 		-236.39999999999998,
 		1,

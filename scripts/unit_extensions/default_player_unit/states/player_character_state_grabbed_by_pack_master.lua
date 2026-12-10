@@ -189,7 +189,7 @@ PlayerCharacterStateGrabbedByPackMaster.states = {
 			local drag_delta_move = parent._drag_delta_move:unbox()
 			local delta_move_length = Vector3.length(drag_delta_move)
 
-			if parent.packmaster_is_player then
+			if parent.packmaster_is_player and Unit.alive(parent.packmaster_claw) then
 				local claw_left_hand_node_position = Unit.world_position(parent.packmaster_claw, parent.claw_left_hand_node)
 				local claw_right_hand_node_position = Unit.world_position(parent.packmaster_claw, parent.claw_right_hand_node)
 

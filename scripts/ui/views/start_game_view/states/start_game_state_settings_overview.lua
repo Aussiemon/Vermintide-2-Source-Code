@@ -30,6 +30,7 @@ require("scripts/ui/views/start_game_view/windows/start_game_window_mutator_grid
 require("scripts/ui/views/start_game_view/windows/start_game_window_mutator_summary_console")
 require("scripts/ui/views/start_game_view/windows/start_game_window_additional_settings_console")
 require("scripts/ui/views/start_game_view/windows/start_game_window_lobby_browser_console")
+require("scripts/ui/views/start_game_view/windows/start_game_window_geheimnisnacht_event_map_list")
 DLCUtils.require_list("start_game_windows")
 
 local definitions = local_require("scripts/ui/views/start_game_view/states/definitions/start_game_state_settings_overview_definitions")
@@ -994,7 +995,7 @@ local EMPTY_TABLE = {}
 StartGameStateSettingsOverview.play = function (self, t, vote_type, force_close_menu)
 	printf("[StartGameStateSettingsOverview:play() - vote_type(%s)", vote_type)
 
-	local is_offline = Managers.account:offline_mode()
+	local is_offline = Managers.account:offline_mode() and not MODDED_REALM
 
 	if vote_type == "adventure_mode" then
 		local level_key = self:get_selected_level_id()

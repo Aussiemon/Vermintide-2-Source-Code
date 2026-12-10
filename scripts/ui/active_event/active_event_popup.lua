@@ -12,6 +12,10 @@ ActiveEventPopup.create_ui_elements = function (self)
 	self._widgets_by_name.window_background.content.texture_id = popup_settings.background_texture
 	self._widgets_by_name.window_background.offset[1] = 100
 
+	if popup_settings.background_color then
+		self._widgets_by_name.window_background.style.texture_id.color = popup_settings.background_color
+	end
+
 	local body_text = popup_settings.body_text and Localize(popup_settings.body_text) or ""
 
 	if body_text ~= "" and popup_settings.event_name then
@@ -21,16 +25,18 @@ ActiveEventPopup.create_ui_elements = function (self)
 	if popup_settings.logo_data then
 		local data = popup_settings.logo_data
 
-		self._widgets_by_name.logo.content.texture_id = data.logo_texture and data.logo_texture or "hero_view_home_logo"
-		self._widgets_by_name.logo.style.texture_id.texture_size = data.size and data.size or {
-			468,
-			236.39999999999998,
+		self._widgets_by_name.event_logo.content.texture_id = data.logo_texture
+		self._widgets_by_name.event_logo.style.texture_id.texture_size = data.size
+		self._widgets_by_name.event_logo.style.texture_id.color = {
+			255,
+			255,
+			255,
+			255,
 		}
-		self._widgets_by_name.logo.offset = data.offset and data.offset or {
-			-234,
-			-118.19999999999999,
-			1,
-		}
+		self._widgets_by_name.event_logo.offset = data.offset
+		self._widgets_by_name.event_logo.content.visible = true
+	else
+		self._widgets_by_name.event_logo.content.visible = false
 	end
 
 	self._widgets_by_name.body_text.content.text = body_text

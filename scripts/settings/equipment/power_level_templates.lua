@@ -3673,8 +3673,8 @@ PowerLevelTemplates = {
 		impact = 0.15,
 	},
 	axe_1h_light_smiter_horizontal_cleave_distribution = {
-		attack = 0.3,
-		impact = 0.3,
+		attack = 0.2,
+		impact = 0.2,
 	},
 	axe_1h_light_smiter_armor_modifier = {
 		attack = {

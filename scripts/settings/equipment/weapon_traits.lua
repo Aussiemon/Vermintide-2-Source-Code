@@ -136,6 +136,7 @@ WeaponTraits.buff_templates = {
 	traits_melee_timed_block_cost = {
 		buffs = {
 			{
+				event = "on_timed_block",
 				stat_buff = "timed_block_cost",
 			},
 		},

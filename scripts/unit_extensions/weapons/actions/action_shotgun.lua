@@ -97,7 +97,7 @@ ActionShotgun._add_overcharge = function (self)
 			overcharge_amount = 0
 		end
 
-		self.overcharge_extension:add_charge(overcharge_amount)
+		self.overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 	end
 end
 

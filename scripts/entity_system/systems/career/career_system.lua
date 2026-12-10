@@ -106,7 +106,7 @@ CareerSystem.rpc_reduce_activated_ability_cooldown = function (self, sender, uni
 	end
 end
 
-CareerSystem.rpc_server_reduce_activated_ability_cooldown_percent = function (self, sender, unit_game_object_id, amount, ability_id, ignore_paused)
+CareerSystem.rpc_server_reduce_activated_ability_cooldown_percent = function (self, sender, unit_game_object_id, amount, ability_id, ignore_paused, use_original_max)
 	local network_transmit = self.network_transmit
 
 	if self.is_server then
@@ -118,19 +118,19 @@ CareerSystem.rpc_server_reduce_activated_ability_cooldown_percent = function (se
 			local owner_player = player_manager:owner(unit)
 			local peer_id = owner_player:network_id()
 
-			network_transmit:send_rpc("rpc_reduce_activated_ability_cooldown_percent", peer_id, unit_game_object_id, amount, ability_id, ignore_paused)
+			network_transmit:send_rpc("rpc_reduce_activated_ability_cooldown_percent", peer_id, unit_game_object_id, amount, ability_id, ignore_paused, use_original_max)
 		end
 	else
-		network_transmit:send_rpc_server("rpc_server_rpc_reduce_activated_ability_cooldown_percent", unit_game_object_id, amount, ability_id, ignore_paused)
+		network_transmit:send_rpc_server("rpc_server_rpc_reduce_activated_ability_cooldown_percent", unit_game_object_id, amount, ability_id, ignore_paused, use_original_max)
 	end
 end
 
-CareerSystem.rpc_reduce_activated_ability_cooldown_percent = function (self, sender, unit_game_object_id, amount, ability_id, ignore_paused)
+CareerSystem.rpc_reduce_activated_ability_cooldown_percent = function (self, sender, unit_game_object_id, amount, ability_id, ignore_paused, use_original_max)
 	local unit = self.unit_storage:unit(unit_game_object_id)
 	local career_extension = self.unit_extensions[unit]
 
 	if career_extension then
-		career_extension:reduce_activated_ability_cooldown_percent(amount, ability_id, ignore_paused)
+		career_extension:reduce_activated_ability_cooldown_percent(amount, ability_id, ignore_paused, use_original_max)
 	end
 end
 

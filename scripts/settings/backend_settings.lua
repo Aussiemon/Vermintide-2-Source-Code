@@ -2,15 +2,16 @@
 
 local local_backend_available = false
 
+local_backend_available = true
 BackendSettings = BackendSettings or {}
 BackendSettings.prod_steam_playfab = {
-	allow_local = false,
 	allow_tutorial = true,
 	enable_sessions = false,
 	implementation = "playfab",
 	is_prod = true,
 	title_id = "5107",
 	environment = rawget(_G, "Backend") and Backend.ENV_STAGE,
+	allow_local = local_backend_available,
 }
 BackendSettings.stage_steam_playfab = {
 	allow_tutorial = true,

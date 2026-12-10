@@ -151,6 +151,8 @@ Development.init_application_parameters = function (args, do_pretty_print_args)
 
 	rawset(_G, "MODDED_REALM", modded_realm)
 
+	script_data["eac-untrusted"] = modded_realm
+
 	if DEDICATED_SERVER or BUILD ~= "release" then
 		if application_parameters["use-clean-settings"] then
 			script_data = {

@@ -20,12 +20,12 @@ settings.default_items = {
 	dr_2h_cog_hammer = {
 		description = "description_default_dwarf_ranger_dr_2h_hammer",
 		display_name = "dr_2h_cog_hammer_blacksmith_name",
-		inventory_icon = "icon_wpn_dw_coghammer_01_t1",
+		inventory_icon = "icon_dr_2h_cog_hammer_skin_01",
 	},
 	dr_steam_pistol = {
 		description = "description_default_dwarf_ranger_dr_2h_hammer",
 		display_name = "dr_steam_pistol_blacksmith_name",
-		inventory_icon = "icon_wpn_dw_steam_pistol_01_t1",
+		inventory_icon = "icon_dr_steam_pistol_skin_01",
 	},
 }
 settings.damage_profile_template_files_names = {

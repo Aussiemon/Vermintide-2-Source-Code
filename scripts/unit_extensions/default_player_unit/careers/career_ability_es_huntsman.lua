@@ -98,13 +98,7 @@ CareerAbilityESHuntsman._run_ability = function (self, skip_cooldown)
 		}
 	elseif talent_extension:has_talent("markus_huntsman_activated_ability_duration") then
 		local_buff_names = {
-			"markus_huntsman_activated_ability_increased_zoom_duration",
 			"markus_huntsman_activated_ability_increased_reload_speed_duration",
-			"markus_huntsman_activated_ability_decrease_move_speed_duration",
-			"markus_huntsman_activated_ability_decrease_crouch_move_speed_duration",
-			"markus_huntsman_activated_ability_decrease_walk_move_speed_duration",
-			"markus_huntsman_activated_ability_decrease_dodge_speed_duration",
-			"markus_huntsman_activated_ability_decrease_dodge_distance_duration",
 			"markus_huntsman_end_activated_on_hit_duration",
 		}
 		server_buff_names = {
@@ -125,6 +119,10 @@ CareerAbilityESHuntsman._run_ability = function (self, skip_cooldown)
 			"markus_huntsman_activated_ability",
 			"markus_huntsman_activated_ability_headshot_multiplier",
 		}
+	end
+
+	if talent_extension:has_talent("markus_huntsman_activated_ability_cooldown") then
+		buff_extension:add_buff("markus_huntsman_activated_ability_cooldown_on_kill")
 	end
 
 	local unit_object_id = network_manager:unit_game_object_id(owner_unit)

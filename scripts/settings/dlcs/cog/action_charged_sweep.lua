@@ -93,7 +93,7 @@ ActionChargedSweep.apply_overcharge = function (self, overcharge_type, consume)
 		if consume then
 			overcharge_extension:remove_charge(overcharge_amount)
 		else
-			overcharge_extension:add_charge(overcharge_amount)
+			overcharge_extension:add_charge(overcharge_amount, nil, overcharge_type)
 		end
 	end
 end

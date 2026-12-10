@@ -90,6 +90,13 @@ local function create_menu_layout(self)
 			end,
 		},
 		{
+			text = "update_offline_data",
+			conditional_func = function ()
+				return GameSettingsDevelopment.use_offline_backend and PlayfabBackendSaveDataUtils.online_data_is_dirty()
+			end,
+			callback = callback(self, "_request_update_offline_data"),
+		},
+		{
 			text = "menu_quit",
 			callback = callback(self, "_quit_game"),
 		},

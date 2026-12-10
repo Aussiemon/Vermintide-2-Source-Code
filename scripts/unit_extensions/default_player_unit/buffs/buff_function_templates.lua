@@ -2678,14 +2678,7 @@ BuffFunctionTemplates.functions = {
 			if slot_data then
 				local item_template = BackendUtils.get_item_template(slot_data.item_data)
 				local ammo_data = item_template and item_template.ammo_data
-				local ammo_per_clip = ammo_data and ammo_data.ammo_per_clip
-
-				if ammo_per_clip and max_ammo < ammo_per_clip then
-					max_ammo = ammo_per_clip
-				end
-
-				local clip_size = max_ammo
-				local max_stacks = clip_size
+				local max_stacks = ammo_data.max_ammo * 1.5
 				local num_buff_stacks = buff_extension:num_buff_type(buff_to_add)
 
 				if not buff.stack_ids then
@@ -3361,7 +3354,6 @@ BuffFunctionTemplates.functions = {
 		local buff_to_add = "markus_knight_passive_defence_aura"
 		local buff_system = Managers.state.entity:system("buff_system")
 		local power_talent = talent_extension:has_talent("markus_knight_guard")
-		local range_talent = talent_extension:has_talent("markus_knight_passive_block_cost_aura")
 
 		for i = 1, num_units do
 			local unit = player_and_bot_units[i]
@@ -3371,7 +3363,7 @@ BuffFunctionTemplates.functions = {
 				local distance_squared = Vector3.distance_squared(owner_position, unit_position)
 				local buff_extension = ScriptUnit.extension(unit, "buff_system")
 
-				if range_squared < distance_squared or power_talent or range_talent then
+				if range_squared < distance_squared or power_talent then
 					local buff = buff_extension:get_non_stacking_buff(buff_to_add)
 
 					if buff then
@@ -3383,7 +3375,7 @@ BuffFunctionTemplates.functions = {
 					end
 				end
 
-				if distance_squared < range_squared and not power_talent and not range_talent and not buff_extension:has_buff_type(buff_to_add) then
+				if distance_squared < range_squared and not power_talent and not buff_extension:has_buff_type(buff_to_add) then
 					local server_buff_id = buff_system:add_buff(unit, buff_to_add, owner_unit, true)
 					local buff = buff_extension:get_non_stacking_buff(buff_to_add)
 
@@ -3609,6 +3601,77 @@ BuffFunctionTemplates.functions = {
 				end
 			elseif applied_stat_increase_buff then
 				buff_extension:remove_buff(applied_stat_increase_buff.id)
+			end
+		end
+	end,
+	sienna_unchained_burn_push_update = function (unit, buff, params)
+		local template = buff.template
+		local buff_extension = ScriptUnit.extension(unit, "buff_system")
+		local dummy_buff = template.buff_to_add
+		local has_dummy_buff = buff_extension:has_buff_type(dummy_buff)
+		local stat_increase_buff = template.stat_increase_buff
+		local applied_stat_increase_buff = buff_extension:get_non_stacking_buff(stat_increase_buff)
+
+		if has_dummy_buff then
+			if not applied_stat_increase_buff then
+				buff_extension:add_buff(stat_increase_buff)
+			end
+		elseif applied_stat_increase_buff then
+			buff_extension:remove_buff(applied_stat_increase_buff.id)
+		end
+	end,
+	sienna_unchained_cdr_on_high_overcharge = function (unit, buff, params)
+		if ALIVE[unit] then
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+			local buff_template = buff.template
+			local stat_increase_buff = buff_template.buff_to_add
+			local overcharge_extension = ScriptUnit.has_extension(unit, "overcharge_system")
+			local current_overcharge = overcharge_extension:get_overcharge_value()
+			local max_overcharge = overcharge_extension:get_max_value()
+			local required_overcharge = max_overcharge * buff_template.min_overcharge
+
+			if required_overcharge < current_overcharge then
+				buff_extension:add_buff(stat_increase_buff)
+			end
+		end
+	end,
+	sienna_unchained_cdr_on_high_overcharge_converter = function (owner_unit, buff, params)
+		if ALIVE[owner_unit] then
+			local buff_extension = ScriptUnit.extension(owner_unit, "buff_system")
+			local buff_template = buff.template
+			local stat_increase_buff = buff_template.buffs_to_add[1]
+			local grace_buff = buff_template.buffs_to_add[2]
+			local overcharge_extension = ScriptUnit.has_extension(owner_unit, "overcharge_system")
+			local current_overcharge = overcharge_extension:get_overcharge_value()
+			local max_overcharge = overcharge_extension:get_max_value()
+			local required_overcharge = max_overcharge * buff_template.min_overcharge
+
+			if required_overcharge < current_overcharge then
+				local grace_period_buffs = buff_extension:get_stacking_buff(grace_buff)
+
+				if grace_period_buffs then
+					local num_buffs = #grace_period_buffs
+
+					for i = 1, num_buffs do
+						local last_buff = grace_period_buffs[num_buffs - i + 1]
+
+						buff_extension:add_buff(stat_increase_buff)
+						buff_extension:remove_buff(last_buff.id)
+					end
+				end
+			else
+				local current_buffs = buff_extension:get_stacking_buff(stat_increase_buff)
+
+				if current_buffs then
+					local num_buffs = #current_buffs
+
+					for i = 1, num_buffs do
+						local last_buff = current_buffs[num_buffs - i + 1]
+
+						buff_extension:add_buff(grace_buff)
+						buff_extension:remove_buff(last_buff.id)
+					end
+				end
 			end
 		end
 	end,
@@ -4458,24 +4521,6 @@ BuffFunctionTemplates.functions = {
 			return
 		end
 
-		if not buff.targeting_effect_id then
-			local world = Managers.world:world("level_world")
-			local first_person_effect_name = "fx/unchained_aura_talent_1p"
-			local third_person_effect_name = "fx/unchained_aura_talent_3p"
-
-			buff.targeting_effect_id = World.create_particles(world, third_person_effect_name, Vector3.zero())
-			buff.targeting_variable_id = World.find_particles_variable(world, third_person_effect_name, "charge_radius")
-
-			World.set_particles_variable(world, buff.targeting_effect_id, buff.targeting_variable_id, Vector3(12, 12, 0.2))
-
-			local screenspace_effect_name = first_person_effect_name
-			local first_person_extension = ScriptUnit.has_extension(unit, "first_person_system")
-
-			if first_person_extension then
-				buff.screenspace_effect_id = first_person_extension:create_screen_particles(screenspace_effect_name)
-			end
-		end
-
 		if buff.targeting_effect_id then
 			local world = Managers.world:world("level_world")
 
@@ -4506,11 +4551,28 @@ BuffFunctionTemplates.functions = {
 					local buff_system = Managers.state.entity:system("buff_system")
 
 					buff_system:add_buff(enemy_unit, "burning_dot_unchained_pulse", unit, false, 200, unit)
-					DamageUtils.add_damage_network(enemy_unit, enemy_unit, damage, "torso", "burn_shotgun", nil, Vector3(0, 0, 0), nil, nil, unit, nil, nil, nil, nil, nil, nil, nil, nil, 1)
+					DamageUtils.add_damage_network(enemy_unit, enemy_unit, damage, "torso", "burn", nil, Vector3(0, 0, 0), nil, nil, unit, nil, nil, nil, nil, nil, nil, nil, nil, 1)
 				end
 			end
 
 			buff.timer = t + pulse_frequency
+		end
+	end,
+	sienna_unchained_activated_ability_pulse_vfx = function (owner_unit, buff, params)
+		local world = Managers.world:world("level_world")
+		local first_person_effect_name = "fx/unchained_aura_talent_1p"
+		local third_person_effect_name = "fx/unchained_aura_talent_3p"
+
+		buff.targeting_effect_id = World.create_particles(world, third_person_effect_name, Vector3.zero())
+		buff.targeting_variable_id = World.find_particles_variable(world, third_person_effect_name, "charge_radius")
+
+		World.set_particles_variable(world, buff.targeting_effect_id, buff.targeting_variable_id, Vector3(12, 12, 0.2))
+
+		local screenspace_effect_name = first_person_effect_name
+		local first_person_extension = ScriptUnit.has_extension(owner_unit, "first_person_system")
+
+		if first_person_extension then
+			buff.screenspace_effect_id = first_person_extension:create_screen_particles(screenspace_effect_name)
 		end
 	end,
 	sienna_unchained_health_to_cooldown_update = function (unit, buff, params)
@@ -4523,10 +4585,10 @@ BuffFunctionTemplates.functions = {
 			local career_extension = ScriptUnit.has_extension(unit, "career_system")
 
 			if career_extension and career_extension:current_ability_cooldown_percentage() > 0 then
-				career_extension:reduce_activated_ability_cooldown_percent(0.1)
+				career_extension:reduce_activated_ability_cooldown_percent(0.1, nil, nil, true)
 
 				local health_extension = ScriptUnit.has_extension(unit, "health_system")
-				local damage = health_extension:get_max_health() / 20
+				local damage = 7.5
 
 				DamageUtils.add_damage_network(unit, unit, damage, "torso", "life_tap", nil, Vector3(0, 0, 0), "life_tap", nil, unit, nil, nil, nil, nil, nil, nil, nil, nil, 1)
 			end
@@ -4536,7 +4598,7 @@ BuffFunctionTemplates.functions = {
 		if ALIVE[unit] then
 			local career_extension = ScriptUnit.extension(unit, "career_system")
 
-			career_extension:reduce_activated_ability_cooldown_percent(buff.multiplier)
+			career_extension:reduce_activated_ability_cooldown_percent(buff.multiplier, nil, nil, true)
 		end
 	end,
 	enter_sienna_unchained_activated_ability = function (unit, buff, params)
@@ -4590,6 +4652,43 @@ BuffFunctionTemplates.functions = {
 
 		buff._already_removed = true
 	end,
+	victor_bountyhunter_activated_ability_blast_shotgun_talent_start_ability_cooldown = function (unit, buff, params)
+		if ALIVE[unit] and not buff._already_removed and is_local(unit) then
+			local inventory_extension = ScriptUnit.extension(unit, "inventory_system")
+			local career_extension = ScriptUnit.extension(unit, "career_system")
+			local slot_name = inventory_extension:get_wielded_slot_name()
+			local slot_data = inventory_extension:get_slot_data(slot_name)
+			local left_unit_1p = slot_data.left_unit_1p
+
+			if slot_name == "slot_career_skill_weapon" then
+				local buff_extension = ScriptUnit.extension(unit, "buff_system")
+
+				buff_extension:add_buff("victor_bountyhunter_activated_ability_double_buff_blocker")
+
+				local weapon_extension = ScriptUnit.extension(left_unit_1p, "weapon_system")
+				local item_data, _, _ = CharacterStateHelper.get_item_data_and_weapon_extensions(inventory_extension)
+				local item_template = BackendUtils.get_item_template(item_data)
+				local action_name = "action_career_release"
+				local sub_action_name = "default"
+				local actions = item_template.actions
+				local local_player = Managers.player:local_player()
+				local hero_name = local_player:profile_display_name()
+				local career_name = local_player:career_name()
+				local power_level = BackendUtils.get_total_power_level(hero_name, career_name)
+				local action_init_data
+
+				weapon_extension:start_action(action_name, sub_action_name, actions, params.t, power_level, action_init_data)
+				career_extension:set_abilities_always_usable(false, "victor_bountyhunter_activated_ability_blast_shotgun_double_buff")
+				career_extension:start_activated_ability_cooldown()
+			else
+				career_extension:set_abilities_always_usable(false, "victor_bountyhunter_activated_ability_blast_shotgun_double_buff")
+				career_extension:start_activated_ability_cooldown()
+				career_extension:reduce_activated_ability_cooldown_percent(buff.template.bonus)
+			end
+		end
+
+		buff._already_removed = true
+	end,
 	end_sienna_unchained_activated_ability = function (unit, buff, params)
 		if is_local(unit) then
 			local career_extension = ScriptUnit.extension(unit, "career_system")
@@ -4623,6 +4722,12 @@ BuffFunctionTemplates.functions = {
 	end,
 	on_apply_shade_dash_stealth = function (unit, buff, params, world)
 		if is_local(unit) then
+			local talent_extension = ScriptUnit.extension(unit, "talent_system")
+
+			if talent_extension:has_talent("kerillian_shade_blur_stealth_duration", "wood_elf", true) then
+				buff.duration = 2.25
+			end
+
 			local status_extension = ScriptUnit.extension(unit, "status_system")
 
 			status_extension:set_invisible(true, nil, buff)
@@ -4812,6 +4917,64 @@ BuffFunctionTemplates.functions = {
 
 			if not is_bot(unit) then
 				Managers.state.camera:set_mood("skill_slayer", "skill_slayer", false)
+			end
+		end
+	end,
+	slayer_double_talent_start_ability_cooldown_add = function (unit, buff, params)
+		if ALIVE[unit] and not buff.aborted and is_local(unit) then
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+			local buff_to_add = buff.template.buff_to_add
+
+			buff_extension:add_buff(buff_to_add)
+		end
+	end,
+	slayer_double_talent_start_ability_ability_cooldown = function (unit, buff, params)
+		if ALIVE[unit] and not buff._already_removed and is_local(unit) then
+			local career_extension = ScriptUnit.extension(unit, "career_system")
+
+			career_extension:set_abilities_always_usable(false, "bardin_slayer_activated_ability_leap_double")
+			career_extension:stop_ability("cooldown_triggered")
+			career_extension:start_activated_ability_cooldown()
+		end
+
+		buff._already_removed = true
+	end,
+	bardin_slayer_add_ability_grace = function (unit, buff, params)
+		if ALIVE[unit] then
+			local buff_template = buff.template
+			local buff_name = buff_template.buff_to_add
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+
+			if buff_extension:has_buff_type("bardin_slayer_activated_ability_leap_double") then
+				return
+			end
+
+			local network_manager = Managers.state.network
+			local network_transmit = network_manager.network_transmit
+			local unit_object_id = network_manager:unit_game_object_id(unit)
+			local buff_template_name_id = NetworkLookup.buff_templates[buff_name]
+
+			if is_server() then
+				buff_extension:add_buff(buff_name, {
+					attacker_unit = unit,
+				})
+				network_transmit:send_rpc_clients("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, false)
+			else
+				network_transmit:send_rpc_server("rpc_add_buff", unit_object_id, buff_template_name_id, unit_object_id, 0, true)
+			end
+		end
+	end,
+	bardin_slayer_start_activated_ability_cooldown = function (unit, buff, params)
+		if ALIVE[unit] and is_local(unit) then
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+			local double_buff = buff_extension:get_buff_type("bardin_slayer_activated_ability_leap_double")
+
+			if not double_buff then
+				local career_extension = ScriptUnit.extension(unit, "career_system")
+
+				career_extension:set_abilities_always_usable(false, "sienna_adept_ability_trail_double")
+				career_extension:stop_ability("cooldown_triggered")
+				career_extension:start_activated_ability_cooldown()
 			end
 		end
 	end,
@@ -5056,7 +5219,7 @@ BuffFunctionTemplates.functions = {
 				local network_manager = Managers.state.network
 				local unit_id = network_manager:unit_game_object_id(unit)
 
-				network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0)
+				network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.dodging, false, unit_id, 0, false)
 			end
 		end
 	end,
@@ -5078,6 +5241,24 @@ BuffFunctionTemplates.functions = {
 
 		if is_local(unit) and not is_bot(unit) then
 			Managers.state.camera:set_mood("skill_maiden_guard", buff, false)
+		end
+	end,
+	start_maidenguard_ability_grace_period = function (unit, buff, params)
+		local status_extension = ScriptUnit.extension(unit, "status_system")
+
+		status_extension:set_invisible(true, true, buff, true)
+		status_extension:set_noclip(true, buff)
+	end,
+	end_maidenguard_ability_grace_period = function (unit, buff, params)
+		local status_extension = ScriptUnit.extension(unit, "status_system")
+
+		status_extension:set_invisible(false, true, buff, true)
+		status_extension:set_noclip(false, buff)
+
+		if buff.template.name == "kerillian_maidenguard_activated_ability_untargetability" then
+			local buff_extension = ScriptUnit.extension(unit, "buff_system")
+
+			buff_extension:add_buff("kerillian_maidenguard_activated_ability_untargetability_grace")
 		end
 	end,
 	end_knight_activated_ability = function (unit, buff, params)
@@ -5222,7 +5403,7 @@ BuffFunctionTemplates.functions = {
 		if career_extension then
 			local cooldown_amount = buff.template.cooldown_amount
 
-			career_extension:reduce_activated_ability_cooldown_percent(cooldown_amount)
+			career_extension:reduce_activated_ability_cooldown_percent(cooldown_amount, nil, nil, buff.template.use_original_max)
 		end
 	end,
 	apply_volume_dot_damage = function (unit, buff, params)
@@ -5404,15 +5585,25 @@ BuffFunctionTemplates.functions = {
 	add_modify_ability_max_cooldown = function (unit, buff, params)
 		if Unit.alive(unit) then
 			local career_extension = ScriptUnit.extension(unit, "career_system")
+			local multiplier = buff.multiplier or buff.template.multiplier
 
-			career_extension:modify_max_cooldown(1, 0, buff.template.multiplier)
+			if career_extension:career_name() == "dr_engineer" then
+				multiplier = -multiplier
+			end
+
+			career_extension:modify_max_cooldown(1, 0, multiplier)
 		end
 	end,
 	remove_modify_ability_max_cooldown = function (unit, buff, params)
 		if Unit.alive(unit) then
 			local career_extension = ScriptUnit.extension(unit, "career_system")
+			local multiplier = buff.multiplier or buff.template.multiplier
 
-			career_extension:modify_max_cooldown(1, 0, -buff.template.multiplier)
+			if career_extension:career_name() == "dr_engineer" then
+				multiplier = -multiplier
+			end
+
+			career_extension:modify_max_cooldown(1, 0, -multiplier)
 		end
 	end,
 	refresh_ranged_slot_buffs = function (unit, buff, params)

@@ -749,7 +749,7 @@ CharacterStateHelper.set_is_on_ladder = function (ladder_unit, unit, on_ladder, 
 		status_system:rpc_status_change_bool(nil, NetworkLookup.statuses.ladder_climbing, on_ladder, unit_id, ladder_level_index)
 	else
 		status_extension:set_is_on_ladder(on_ladder, ladder_unit)
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.ladder_climbing, on_ladder, unit_id, ladder_level_index)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.ladder_climbing, on_ladder, unit_id, ladder_level_index, false)
 	end
 end
 
@@ -762,7 +762,7 @@ CharacterStateHelper.set_is_on_ledge = function (ledge_unit, unit, on_ledge, is_
 
 	if Managers.state.network:game() and not LEVEL_EDITOR_TEST then
 		status_extension:set_is_ledge_hanging(on_ledge, ledge_unit)
-		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.ledge_hanging, on_ledge, unit_id, ledge_level_index)
+		network_manager.network_transmit:send_rpc_server("rpc_status_change_bool", NetworkLookup.statuses.ledge_hanging, on_ledge, unit_id, ledge_level_index, false)
 	end
 end
 
